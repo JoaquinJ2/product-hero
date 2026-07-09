@@ -63,6 +63,20 @@ describe("domain discovery skills package", () => {
     }
   });
 
+  it("to-spec documents iteration mode, tracker boundary, and CLI helpers", () => {
+    const skill = readSkill("main-flow/to-spec/SKILL.md");
+    assert.match(skill, /iteration mode/i);
+    assert.match(skill, /Never publish spec body/i);
+    assert.match(skill, /cli\/lib\/to-spec\.js/);
+    assert.match(skill, /writeDraftSpec/);
+    assert.match(skill, /\/to-tickets/);
+    assert.match(skill, /_unassigned/);
+    assert.match(skill, /folder_mapping\.delivery_specs_draft/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /Never writes:.*root `CONTEXT\.md`/s);
+  });
+
   it("domain-modeling forbids writes to Matt paths", () => {
     const skill = readSkill("domain-modeling/SKILL.md");
     assert.match(skill, /Never write/i);
