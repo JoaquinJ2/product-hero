@@ -176,4 +176,34 @@ describe("session continuity skills package", () => {
     assert.match(skill, /{{core_entities\.delivery_unit}}/);
     assert.match(skill, /Writes: none/i);
   });
+
+  it("prioritize documents RICE/MoSCoW scoring, tracker read boundary, and CLI helpers", () => {
+    const skill = readSkill("upkeep/prioritize/SKILL.md");
+    assert.match(skill, /sole writer/i);
+    assert.match(skill, /RICE/i);
+    assert.match(skill, /MoSCoW/i);
+    assert.match(skill, /prioritization_framework/i);
+    assert.match(skill, /current-okrs\.md/);
+    assert.match(skill, /business-model\.md/);
+    assert.match(skill, /cli\/lib\/prioritize\.js/);
+    assert.match(skill, /applyPrioritizationToRoadmap/);
+    assert.match(skill, /buildTrackerReadPlan/);
+    assert.match(skill, /writePrioritizedRoadmap/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /Never mutate the tracker/i);
+    assert.match(skill, /Writes: `roadmap\.md` only/);
+    assert.match(skill, /Never writes:.*external tracker/s);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /\/sync/);
+  });
+
+  it("documents prioritize in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/prioritize`/);
+    assert.match(contextMap, /roadmap\.md/);
+    assert.match(contextMap, /read-only/i);
+  });
 });

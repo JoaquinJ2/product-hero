@@ -65,6 +65,7 @@ npx product-hero init
 | `/to-tickets` | draft spec, config, codebase | spec frontmatter, tracker (HITL) or `## Vertical Slices` | same gate redirects |
 | `/handoff` | current session | `telemetry/session-state.json` | — |
 | `/ask-hero` | config, `context/`, installed skills | — | routes to appropriate skill in pipeline |
+| `/prioritize` | roadmap, OKRs, business-model, tracker (read-only) | `roadmap.md` | same gate redirects |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)
