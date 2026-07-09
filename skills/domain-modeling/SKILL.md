@@ -1,6 +1,13 @@
+---
+name: domain-modeling
+description: Build and sharpen the PM domain glossary in .product-hero/CONTEXT.md. Model-invoked by grill-with-docs, to-spec, and decision-map when vocabulary needs sharpening.
+---
+
 # Domain Modeling (model-invoked)
 
 **Not a slash command.** Invoked inline by `/grill-with-docs`, `/to-spec`, `/decision-map`, and future shaping skills when vocabulary needs sharpening.
+
+Read this skill when another skill says "invoke domain-modeling" or when the user is resolving fuzzy product language.
 
 ## Target glossary
 
@@ -31,9 +38,29 @@ Invent edge-case scenarios to probe boundaries between `parent_unit` and `delive
 
 When the user states how something works, check the codebase. Surface contradictions between domain language and implementation.
 
+### Map chat language to canonical English
+
+The user may chat in any language. Before persisting:
+
+1. Agree the concept in the user's language during the interview.
+2. Choose a **canonical English term name** for the glossary entry.
+3. Write the definition and `_Avoid_` list in English.
+
+Example:
+
+```
+User (ES): "Cada cliente tiene varias páginas web"
+→ Canonical term: **Client Site**
+→ Definition (EN): "A deployable web property belonging to one client account."
+```
+
+Use `canonicalName` when the user's label differs from the English glossary heading (see `cli/lib/glossary.js`).
+
 ### Update CONTEXT.md inline
 
-When a term is resolved, update `.product-hero/CONTEXT.md` immediately. Do not batch. Use this format per term:
+When a term is resolved, update `.product-hero/CONTEXT.md` **immediately**. Do not batch updates for the end of the session.
+
+Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md):
 
 ```markdown
 **Term Name**:
@@ -43,15 +70,24 @@ _Avoid_: overloaded alternatives
 
 `CONTEXT.md` is a glossary only — no implementation details, no specs, no scratch notes.
 
+Optional CLI helper for deterministic upserts: `cli/lib/glossary.js` (`upsertGlossaryTerm`, `assertProductHeroWritePath`).
+
 ### Offer PDRs sparingly
 
 Product Decision Records live in `.product-hero/decisions/` and are created by `/ship-spec` (v1.1), not by domain-modeling during shaping. During v1, note strategic decisions in decision maps or spec drafts; do not create PDR files prematurely.
+
+## Preconditions
+
+Model-invoked skills inherit the caller's gate. If the caller is a user-invoked skill (`/grill-with-docs`, `/to-spec`, etc.), the standard gate in `skills/context-map.md` must pass first:
+
+- Missing config → redirect to `/bootstrap`
+- Incomplete `context/*.md` → redirect to `/setup-product`
 
 ## Matt coexistence
 
 - **Read** repo root `CONTEXT.md` for engineering vocabulary when writing specs
 - **Never write** to root `CONTEXT.md`, `docs/agents/`, or `.scratch/`
-- Map user's chat language to canonical English terms in `.product-hero/CONTEXT.md`
+- **Write** only under `.product-hero/`
 
 ## English persistence
 

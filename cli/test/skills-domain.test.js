@@ -1,0 +1,74 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync, existsSync } = require("node:fs");
+const { join } = require("node:path");
+
+const PACKAGE_ROOT = join(__dirname, "../..");
+const SKILLS_ROOT = join(PACKAGE_ROOT, "skills");
+
+/** @param {string} relativePath */
+function readSkill(relativePath) {
+  return readFileSync(join(SKILLS_ROOT, relativePath), "utf8");
+}
+
+describe("domain discovery skills package", () => {
+  it("includes domain-modeling SKILL.md for model invocation", () => {
+    const skillPath = join(SKILLS_ROOT, "domain-modeling", "SKILL.md");
+    assert.equal(existsSync(skillPath), true);
+
+    const skill = readSkill("domain-modeling/SKILL.md");
+    assert.match(skill, /^---\nname: domain-modeling/m);
+    assert.match(skill, /\.product-hero\/CONTEXT\.md/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /Matt coexistence/i);
+    assert.match(skill, /Never write.*docs\/agents/s);
+  });
+
+  it("documents domain-modeling as model-invoked in context-map", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`domain-modeling`/);
+    assert.match(contextMap, /model-invoked only/i);
+    assert.match(contextMap, /REDIRECT → \/bootstrap/);
+    assert.match(contextMap, /REDIRECT → \/setup-product/);
+  });
+
+  it("grill-with-docs updates CONTEXT.md live via domain-modeling", () => {
+    const skill = readSkill("shaping/grill-with-docs/SKILL.md");
+    assert.match(skill, /domain-modeling/i);
+    assert.match(skill, /CONTEXT\.md.*inline/i);
+    assert.match(skill, /skills\/domain-modeling\/SKILL\.md/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /English persistence/i);
+    assert.doesNotMatch(skill, /write.*root `CONTEXT\.md`/i);
+  });
+
+  it("vocabulary-touching skills invoke domain-modeling", () => {
+    for (const skillPath of [
+      "main-flow/to-spec/SKILL.md",
+      "shaping/decision-map/SKILL.md",
+    ]) {
+      const skill = readSkill(skillPath);
+      assert.match(
+        skill,
+        /domain-modeling/i,
+        `expected ${skillPath} to reference domain-modeling`
+      );
+      assert.match(
+        skill,
+        /skills\/domain-modeling\/SKILL\.md/,
+        `expected ${skillPath} to point at domain-modeling SKILL.md`
+      );
+    }
+  });
+
+  it("domain-modeling forbids writes to Matt paths", () => {
+    const skill = readSkill("domain-modeling/SKILL.md");
+    assert.match(skill, /Never write/i);
+    assert.match(skill, /root `CONTEXT\.md`/);
+    assert.match(skill, /docs\/agents/);
+    assert.match(skill, /\.scratch/);
+    assert.match(skill, /map.*canonical English/i);
+  });
+});

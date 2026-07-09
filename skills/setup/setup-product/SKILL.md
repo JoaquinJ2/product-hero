@@ -31,7 +31,7 @@ Verify bootstrap ran: `npx product-hero gate` should redirect to `/setup-product
    - **OKRs** → `context/current-okrs.md` — current objectives and key results
    - **Product stack** → `context/product-stack.md` — surfaces, integrations, PM-relevant constraints
 3. Before writing each file, translate agreed answers to concise English prose. Remove all `TODO` placeholders.
-4. Cross-check terminology against `.product-hero/CONTEXT.md`; update glossary inline if new canonical terms were resolved.
+4. Cross-check terminology against `.product-hero/CONTEXT.md`; update glossary inline if new canonical terms were resolved (English only).
 5. After all five files are written, run `npx product-hero gate` — it must exit 0 ("Preconditions met").
 6. Suggest next step: `/grill-with-docs` or `/ask-hero` for routing.
 
