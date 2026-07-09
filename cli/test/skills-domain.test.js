@@ -140,3 +140,40 @@ describe("domain discovery skills package", () => {
     assert.match(skill, /map.*canonical English/i);
   });
 });
+
+describe("session continuity skills package", () => {
+  it("handoff documents session-state helpers and read-only external boundary", () => {
+    const skill = readSkill("upkeep/handoff/SKILL.md");
+    assert.match(skill, /telemetry\/session-state\.json/);
+    assert.match(skill, /cli\/lib\/handoff\.js/);
+    assert.match(skill, /writeSessionState/);
+    assert.match(skill, /shouldWarnHighTokenWindow/);
+    assert.match(skill, /30 messages/i);
+    assert.match(skill, /High token window/i);
+    assert.match(skill, /\/ask-hero/);
+    assert.match(skill, /Never mutate/i);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+  });
+
+  it("ask-hero documents v1 pipeline routing and global registry lookup", () => {
+    const skill = readSkill("upkeep/ask-hero/SKILL.md");
+    assert.match(skill, /v1 main pipeline/i);
+    assert.match(skill, /\/grill-with-docs/);
+    assert.match(skill, /\/decision-map/);
+    assert.match(skill, /\/grill-strategy/);
+    assert.match(skill, /\/to-spec/);
+    assert.match(skill, /\/to-tickets/);
+    assert.match(skill, /\/handoff/);
+    assert.match(skill, /global-registry\.json/);
+    assert.match(skill, /cli\/lib\/ask-hero\.js/);
+    assert.match(skill, /resolveAskHeroRouting/);
+    assert.match(skill, /requiresConfirmation/i);
+    assert.match(skill, /never auto-executes/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /skills\/context-map\.md/);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /Writes: none/i);
+  });
+});
