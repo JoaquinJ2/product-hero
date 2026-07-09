@@ -238,4 +238,35 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /blocks `\/ship-spec`/);
     assert.match(contextMap, /read-only/i);
   });
+
+  it("ship-spec documents draft to live promotion, PDR, review gate, and CLI helpers", () => {
+    const skill = readSkill("upkeep/ship-spec/SKILL.md");
+    assert.match(skill, /draft.*live/i);
+    assert.match(skill, /PDR/i);
+    assert.match(skill, /review-spec/i);
+    assert.match(skill, /assertReviewGatePassed/);
+    assert.match(skill, /assertParentAssigned/);
+    assert.match(skill, /_unassigned/);
+    assert.match(skill, /cli\/lib\/ship-spec\.js/);
+    assert.match(skill, /shipSpec/);
+    assert.match(skill, /buildPdrDocument/);
+    assert.match(skill, /promoteRoadmapNowToShipped/);
+    assert.match(skill, /buildTrackerShipHitlPlan/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /\/to-gtm/);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /{{core_entities\.strategic_decision}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /Never writes:.*external tracker/s);
+  });
+
+  it("documents ship-spec in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/ship-spec`/);
+    assert.match(contextMap, /`\/to-gtm`/);
+    assert.match(contextMap, /PDR/);
+  });
 });
