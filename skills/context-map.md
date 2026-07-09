@@ -1,0 +1,86 @@
+# Product Hero — Skill dependency router
+
+Internal reference for v1 skills. Not a slash command.
+
+## Precondition gate (PRD §5.2)
+
+Every user-invoked skill runs this gate **before** its own process:
+
+```text
+IF ".product-hero/product-hero.config.json" does NOT exist THEN
+    STOP → "Physical environment not initialized."
+    REDIRECT → /bootstrap
+END IF
+
+IF config exists THEN
+    FOR each file in .product-hero/context/*.md:
+        IF missing OR empty OR contains "TODO" THEN
+            STOP → "Product memory incomplete."
+            REDIRECT → /setup-product
+        END IF
+    END FOR
+END IF
+
+IF chat history > 30 messages THEN
+    WARN → "⚠️ High token window. Consider /handoff."
+END IF
+
+RUN requested skill.
+```
+
+**Exceptions:** `/bootstrap` and `/setup-product` skip the context completeness check (they exist to fill gaps). `/ask-hero` may redirect without running the full gate on behalf of the user.
+
+## v1 main pipeline (PRD §6.2)
+
+```
+vague idea
+  → /grill-with-docs       (sharpen vocabulary)
+  → /decision-map           (if multiple open questions)
+  → /grill-strategy         (stakeholder stress test)
+  → /to-spec                (spec in MD)
+  → /to-tickets             (vertical slices → tracker or embedded)
+  → /handoff                (compact session)
+```
+
+Setup path (run once per repo):
+
+```
+npx product-hero init
+  → /bootstrap              (polymorphic config)
+  → /setup-product          (fill context/ pillars)
+```
+
+## Per-skill routing table
+
+| Skill | Reads | Writes | Redirects |
+|---|---|---|---|
+| `/bootstrap` | repo root, `docs/agents/` (Matt) | `product-hero.config.json`, folder scaffold | → `/setup-product` when config saved |
+| `/setup-product` | config, empty `context/*.md` | `context/*.md`, `CONTEXT.md` terms | — (gate target) |
+| `/grill-with-docs` | `.product-hero/CONTEXT.md`, config, codebase | `CONTEXT.md` (via domain-modeling) | missing config → `/bootstrap`; incomplete context → `/setup-product` |
+| `/grill-strategy` | `context/`, config, roadmap | — | same gate redirects |
+| `/decision-map` | `CONTEXT.md`, config | `maps/{slug}.md` | same gate redirects |
+| `/to-spec` | config, `context/`, `specs/live/`, codebase, Matt root `CONTEXT.md` | `specs/draft/`, `roadmap.md` | same gate redirects |
+| `/to-tickets` | draft spec, config, codebase | spec frontmatter, tracker (HITL) or `## Vertical Slices` | same gate redirects |
+| `/handoff` | current session | `telemetry/session-state.json` | — |
+| `/ask-hero` | config, `context/`, installed skills | — | routes to appropriate skill in pipeline |
+| `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
+
+## Matt coexistence (PRD §12)
+
+Product Hero **reads** but **never writes**:
+
+- Repo root `CONTEXT.md` (engineering glossary)
+- `docs/agents/` (issue tracker conventions)
+- Codebase (for technical context)
+
+Product Hero **owns** `.product-hero/` only. Never modify Matt paths.
+
+If `docs/agents/issue-tracker.md` exists, `/bootstrap` may offer importing tracker provider/workspace into `product-hero.config.json` without duplicating `docs/agents/`.
+
+## Config interpolation
+
+All skills read `.product-hero/product-hero.config.json` first. Use `{{vocabulary.spec_document_name}}`, `{{core_entities.delivery_unit}}`, `{{core_entities.parent_unit}}`, etc. Never hardcode "PRD", "Feature", or "Epic".
+
+## English persistence (PRD §5.4)
+
+Chat in any language; all persisted artifacts in English. See each `SKILL.md` and `.cursor/rules/product-hero.mdc`.

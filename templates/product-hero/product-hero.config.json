@@ -1,0 +1,31 @@
+{
+  "business_type": "TODO",
+  "domain": "TODO",
+  "core_entities": {
+    "parent_unit": "TODO",
+    "delivery_unit": "TODO",
+    "strategic_decision": "TODO"
+  },
+  "folder_mapping": {
+    "context": "context",
+    "delivery_specs_draft": "specs/draft",
+    "delivery_specs_live": "specs/live",
+    "decisions": "decisions",
+    "maps": "maps"
+  },
+  "vocabulary": {
+    "spec_document_name": "TODO",
+    "user_target": "TODO"
+  },
+  "issue_tracker": {
+    "provider": "none",
+    "sync_mode": "md-only",
+    "priority_authority": "md",
+    "status_authority": "tracker",
+    "workspace_id": "TODO"
+  },
+  "client_tiers": {
+    "tier_1_vip": [],
+    "alert_threshold_mrr": 0
+  }
+}

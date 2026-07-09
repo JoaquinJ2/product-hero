@@ -2,6 +2,7 @@
 
 const { readFileSync } = require("fs");
 const { join } = require("path");
+const { initLocal } = require("../lib/init");
 
 const pkg = JSON.parse(
   readFileSync(join(__dirname, "../../package.json"), "utf8")
@@ -21,7 +22,7 @@ Usage:
   product-hero [command] [options]
 
 Commands:
-  init    Initialize .product-hero/ project state (coming soon)
+  init    Initialize .product-hero/ project state (local mode, default)
 
 Options:
   -h, --help       Show this help message
@@ -38,6 +39,18 @@ if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
   process.exit(0);
 }
 
-console.error(`Unknown argument: ${args[0]}`);
+const command = args[0];
+
+if (command === "init") {
+  try {
+    initLocal();
+    process.exit(0);
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
+}
+
+console.error(`Unknown argument: ${command}`);
 console.error("Run product-hero --help for usage.");
 process.exit(1);

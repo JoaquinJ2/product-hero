@@ -1,0 +1,48 @@
+---
+description: Product Hero HITL and English persistence guard rails
+alwaysApply: true
+---
+
+# Product Hero guard rails
+
+These rules apply to all Product Hero work in this repository.
+
+## Human-in-the-loop (HITL)
+
+Before any **external mutation** (Jira, Linear, GitHub issues beyond read, Slack, email, etc.), stop and present a consent table:
+
+| External action | Ticket / element ID | Proposed change | Strategic reason |
+|---|---|---|---|
+
+Then wait for explicit consent:
+
+```
+⚠️ Awaiting explicit consent. Reply [Y] to confirm and apply these changes on [Platform], or describe adjustments needed.
+```
+
+Do not create, update, close, or comment on external systems without `[Y]` confirmation.
+
+Read-only operations (view issue, list tickets, fetch comments) do not require HITL.
+
+## English persistence
+
+The user may chat in **any language**. All **persisted** content must be written in **English**:
+
+- `.product-hero/CONTEXT.md`, `context/*.md`, `specs/`, `decisions/`, `maps/`, `roadmap.md`
+- Spec YAML frontmatter keys and values
+- Issue tracker payloads created via HITL (titles, descriptions, acceptance criteria)
+- `telemetry/session-state.json` and other telemetry files
+
+Before writing any file, translate agreed content to English. Preserve proper nouns (client names, product names, brands). Mark literal user quotes with `(verbatim)` when the original language must be kept.
+
+Map chat terminology to canonical English glossary terms in `.product-hero/CONTEXT.md`.
+
+## Boundaries
+
+- **Write** only under `.product-hero/` for Product Hero state.
+- **Read** repo root `CONTEXT.md`, `docs/agents/`, and codebase — never write there (Matt coexistence).
+- Never read or write `.product-hero/.env` (API keys are CLI-injected only).
+
+## Config-driven vocabulary
+
+Read `.product-hero/product-hero.config.json` before product work. Use `{{vocabulary.*}}` and `{{core_entities.*}}` — never hardcode "PRD", "Feature", or "Epic".

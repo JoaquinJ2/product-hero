@@ -18,5 +18,8 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test 'cli/test/**/*.test.js'"
   }
 }
