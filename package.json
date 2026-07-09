@@ -1,0 +1,22 @@
+{
+  "name": "product-hero",
+  "version": "0.1.0",
+  "description": "Stateful PM agent meta-framework — installable skills package with per-repo project state",
+  "bin": {
+    "product-hero": "cli/bin/product-hero.js"
+  },
+  "files": [
+    "cli/",
+    "skills/",
+    "rules/",
+    "templates/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoaquinJ2/product-hero"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
