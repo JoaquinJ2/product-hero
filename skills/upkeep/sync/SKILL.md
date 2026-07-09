@@ -33,7 +33,7 @@ Run the standard gate in `skills/context-map.md`. Redirect to `/bootstrap` or `/
 
 1. Run `runPreconditionGate()` from `cli/lib/gate.js`.
 2. Load reconciliation context with `loadReconciliationContext()`.
-3. When tracker is connected, fetch issue state read-only via `buildTrackerReconciliationReadPlan()` (GitHub `gh`, Jira MCP — see `docs/agents/jira-mcp.md`).
+3. When tracker is connected, fetch issue state read-only via `buildTrackerReconciliationReadPlan()` (GitHub `gh`, Jira MCP, Linear MCP — see `docs/agents/jira-mcp.md` and `docs/agents/linear-mcp.md`).
 4. Build rows with `buildDriftTableRows()` — one row per `{{core_entities.delivery_unit}}` with roadmap section, spec path, tracker refs, tracker status, and drift flags.
 5. Render with `buildSyncDriftTableMarkdown()` / `runSync()`.
 6. Prefer **Cursor Canvas** for the drift matrix when available (`shouldPreferCanvas()` + `buildCanvasRenderHint()`); fall back to markdown table otherwise.

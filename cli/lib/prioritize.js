@@ -2,6 +2,7 @@ const { readFileSync, writeFileSync, existsSync } = require("fs");
 const { join } = require("path");
 const { getConfigValue, interpolate } = require("./interpolate");
 const { buildJiraReadPlan } = require("./jira");
+const { buildLinearReadPlan } = require("./linear");
 const { defaultPrioritizationFramework } = require("./bootstrap");
 const { CONTEXT_DIR } = require("./context");
 const { assertProductHeroWritePath } = require("./glossary");
@@ -500,6 +501,18 @@ function buildTrackerReadPlan(config) {
 
   if (provider === "jira") {
     const plan = buildJiraReadPlan(config, { purpose: "prioritization context" });
+
+    return {
+      ...plan,
+      summary: interpolate(
+        "Connected tracker ({{issue_tracker.provider}}) is read-only for /prioritize. Never create, update, or close issues without explicit HITL.",
+        config
+      ),
+    };
+  }
+
+  if (provider === "linear") {
+    const plan = buildLinearReadPlan(config, { purpose: "prioritization context" });
 
     return {
       ...plan,

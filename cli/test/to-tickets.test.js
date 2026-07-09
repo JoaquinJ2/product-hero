@@ -289,6 +289,18 @@ function jiraConfig() {
   return config;
 }
 
+function linearConfig() {
+  const config = sampleConfig();
+  config.issue_tracker = {
+    provider: "linear",
+    sync_mode: "hybrid",
+    priority_authority: "md",
+    status_authority: "tracker",
+    workspace_id: "ENG",
+  };
+  return config;
+}
+
 describe("isTrackerConnected", () => {
   it("returns false for md-only provider", () => {
     assert.equal(isTrackerConnected(sampleConfig()), false);
@@ -452,6 +464,25 @@ describe("prepareTrackerVerticalSlices", () => {
 
     rmSync(repo, { recursive: true, force: true });
   });
+
+  it("returns a Linear HITL consent plan when provider is linear", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-linear-prepare-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+
+    const result = prepareTrackerVerticalSlices({
+      productHeroDir,
+      config: linearConfig(),
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+      strategicReason: "Break login-sso into executable tracer bullets",
+    });
+
+    assert.equal(result.mode, "tracker");
+    assert.match(result.consentTable, /Create Linear issue/);
+    assert.match(result.consentTable, /Linear/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
 });
 
 describe("buildTrackerIssueBody", () => {
@@ -469,6 +500,21 @@ describe("buildTrackerIssueBody", () => {
     assert.match(body, /jira:ACME-100/);
     assert.match(body, /Acceptance Criteria/);
     assert.doesNotMatch(body, /## Parent/);
+  });
+
+  it("builds Linear markdown bodies for vertical slices", () => {
+    const body = buildTrackerIssueBody(
+      SAMPLE_SLICES[0],
+      {
+        deliveryUnit: "login-sso",
+        parentUnit: "acme-corp",
+        trackerParent: "linear:LIN-100",
+      },
+      "linear"
+    );
+
+    assert.match(body, /linear:LIN-100/);
+    assert.match(body, /## Acceptance Criteria/);
   });
 });
 
@@ -610,6 +656,41 @@ describe("writeTrackerVerticalSlices", () => {
     assert.match(draft, /tracker_parent: jira:ACME-100/);
     assert.match(draft, /tracker_refs:\n  - jira:ACME-101\n  - jira:ACME-102/);
     assert.doesNotMatch(draft, /## Vertical Slices/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("creates Linear issues and updates spec frontmatter on approval", async () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-linear-write-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+    const config = linearConfig();
+    const created = [];
+
+    const result = await writeTrackerVerticalSlices({
+      productHeroDir,
+      config,
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+      trackerParent: "linear:LIN-100",
+      approved: true,
+      createLinearIssue: async ({ title, body }) => {
+        created.push({ title, body });
+        return `LIN-${100 + created.length}`;
+      },
+    });
+
+    assert.equal(result.mode, "tracker");
+    assert.deepEqual(result.trackerRefs, ["linear:LIN-101", "linear:LIN-102"]);
+    assert.equal(result.trackerParent, "linear:LIN-100");
+    assert.equal(created.length, 2);
+    assert.match(created[0].body, /## Acceptance Criteria/);
+
+    const draft = readFileSync(
+      join(productHeroDir, result.draftRelativePath),
+      "utf8"
+    );
+    assert.match(draft, /tracker_parent: linear:LIN-100/);
+    assert.match(draft, /tracker_refs:\n  - linear:LIN-101\n  - linear:LIN-102/);
 
     rmSync(repo, { recursive: true, force: true });
   });

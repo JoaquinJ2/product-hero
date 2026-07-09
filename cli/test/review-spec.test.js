@@ -194,6 +194,24 @@ describe("buildTrackerAcReadPlan", () => {
     assert.match(plan.commands[0], /read-only/i);
     assert.match(plan.summary, /review-spec/i);
   });
+
+  it("returns Linear MCP read commands for tracker_refs", () => {
+    const config = saasConfig();
+    config.issue_tracker = {
+      provider: "linear",
+      sync_mode: "hybrid",
+      priority_authority: "md",
+      status_authority: "tracker",
+      workspace_id: "ENG",
+    };
+
+    const plan = buildTrackerAcReadPlan(config, ["linear:LIN-101"]);
+
+    assert.equal(plan.provider, "linear");
+    assert.match(plan.commands[0], /LIN-101/);
+    assert.match(plan.commands[0], /read-only/i);
+    assert.match(plan.summary, /review-spec/i);
+  });
 });
 
 describe("buildReviewSpecBrief", () => {

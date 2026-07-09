@@ -7,6 +7,7 @@ const {
   formatTrackerRef,
 } = require("./to-tickets");
 const { defaultCreateJiraIssue } = require("./jira");
+const { defaultCreateLinearIssue } = require("./linear");
 
 const ROUTE_SYNTHESIS = "synthesis-input";
 const ROUTE_TRACKER_BUG = "tracker-bug";
@@ -262,14 +263,21 @@ function buildTrackerBugConsentRows(items) {
  * @returns {ReturnType<typeof buildTrackerBugConsentRows>}
  */
 function labelTrackerBugConsentRows(provider, rows) {
-  if (provider !== "jira") {
-    return rows;
+  if (provider === "jira") {
+    return rows.map((row) => ({
+      ...row,
+      action: "Create Jira bug issue",
+    }));
   }
 
-  return rows.map((row) => ({
-    ...row,
-    action: "Create Jira bug issue",
-  }));
+  if (provider === "linear") {
+    return rows.map((row) => ({
+      ...row,
+      action: "Create Linear bug issue",
+    }));
+  }
+
+  return rows;
 }
 
 /**
@@ -371,10 +379,17 @@ function runCaptureFeedback(config, options = {}) {
  *     config: Record<string, unknown>,
  *     trackerParent?: string | null,
  *     issueType?: string
+ *   }) => Promise<string> | string,
+ *   createLinearIssue?: (options: {
+ *     title: string,
+ *     body: string,
+ *     productHeroDir: string,
+ *     config: Record<string, unknown>,
+ *     trackerParent?: string | null
  *   }) => Promise<string> | string
  * }} options
  * @returns {Promise<{
- *   provider: "jira",
+ *   provider: "jira" | "linear",
  *   trackerRefs: string[],
  *   issueBodies: string[],
  *   nextSkill: string
@@ -390,29 +405,40 @@ async function writeTrackerFeedbackBugs(options) {
   }
 
   const provider = getIssueTrackerProvider(options.config);
-  if (provider !== "jira") {
+  if (provider !== "jira" && provider !== "linear") {
     throw new Error(`writeTrackerFeedbackBugs for provider "${provider}" is not supported yet.`);
   }
 
-  const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
   /** @type {string[]} */
   const trackerRefs = [];
   const issueBodies = options.items.map(buildFeedbackItemUserFacingBody);
 
   for (const item of options.items) {
-    const issueKey = await createJiraIssue({
+    const payload = {
       title: item.title.trim(),
       body: buildFeedbackItemUserFacingBody(item),
       productHeroDir: options.productHeroDir,
       config: options.config,
       trackerParent: options.trackerParent ?? null,
-      issueType: "Bug",
-    });
-    trackerRefs.push(formatTrackerRef("jira", issueKey));
+    };
+
+    if (provider === "jira") {
+      const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
+      const issueKey = await createJiraIssue({
+        ...payload,
+        issueType: "Bug",
+      });
+      trackerRefs.push(formatTrackerRef("jira", issueKey));
+      continue;
+    }
+
+    const createLinearIssue = options.createLinearIssue || defaultCreateLinearIssue;
+    const issueIdentifier = await createLinearIssue(payload);
+    trackerRefs.push(formatTrackerRef("linear", issueIdentifier));
   }
 
   return {
-    provider: "jira",
+    provider,
     trackerRefs,
     issueBodies,
     nextSkill: NEXT_SKILL_AFTER_CAPTURE,

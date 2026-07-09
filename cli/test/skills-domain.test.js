@@ -385,4 +385,13 @@ describe("session continuity skills package", () => {
     assert.match(skill, /buildJiraWriteHitlPlan/);
     assert.match(skill, /Tracker connected \(Jira\)/);
   });
+
+  it("to-tickets documents Linear tracker integration helpers", () => {
+    const skill = readSkill("main-flow/to-tickets/SKILL.md");
+    assert.match(skill, /cli\/lib\/linear\.js/);
+    assert.match(skill, /docs\/agents\/linear-mcp\.md/);
+    assert.match(skill, /linear-setup/);
+    assert.match(skill, /buildLinearReadPlan/);
+    assert.match(skill, /Tracker connected \(Linear\)/);
+  });
 });

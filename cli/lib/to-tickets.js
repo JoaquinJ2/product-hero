@@ -11,6 +11,7 @@ const {
   listMarkdownFilesRecursive,
 } = require("./to-spec");
 const { buildJiraIssueBody, defaultCreateJiraIssue } = require("./jira");
+const { buildLinearIssueBody, defaultCreateLinearIssue } = require("./linear");
 
 const NEXT_SKILL_SUGGESTION = "/handoff";
 const VERTICAL_SLICES_MARKER =
@@ -218,7 +219,11 @@ function trackerPlatformLabel(config) {
  * }>}
  */
 function buildTrackerConsentRows(slices, strategicReason, provider) {
-  const action = provider === "jira" ? "Create Jira issue" : "Create issue";
+  const actionByProvider = {
+    jira: "Create Jira issue",
+    linear: "Create Linear issue",
+  };
+  const action = actionByProvider[provider] || "Create issue";
 
   return slices.map((slice, index) => ({
     action,
@@ -243,6 +248,10 @@ function buildTrackerIssueBody(slice, context, provider) {
     return buildJiraIssueBody(slice, context);
   }
 
+  if (provider === "linear") {
+    return buildLinearIssueBody(slice, context);
+  }
+
   return buildGitHubIssueBody(slice, context);
 }
 
@@ -250,7 +259,7 @@ function buildTrackerIssueBody(slice, context, provider) {
  * @param {string} provider
  */
 function assertTrackerWriteProviderSupported(provider) {
-  if (!["github", "jira"].includes(provider)) {
+  if (!["github", "jira", "linear"].includes(provider)) {
     throw new Error(`Tracker provider "${provider}" is not supported yet.`);
   }
 }
@@ -375,6 +384,13 @@ function prepareTrackerVerticalSlices(options) {
  *     productHeroDir: string,
  *     config: Record<string, unknown>,
  *     trackerParent?: string | null
+ *   }) => Promise<string> | string,
+ *   createLinearIssue?: (options: {
+ *     title: string,
+ *     body: string,
+ *     productHeroDir: string,
+ *     config: Record<string, unknown>,
+ *     trackerParent?: string | null
  *   }) => Promise<string> | string
  * }} options
  * @returns {Promise<{
@@ -433,15 +449,28 @@ async function writeTrackerVerticalSlices(options) {
       continue;
     }
 
-    const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
-    const issueKey = await createJiraIssue({
+    if (provider === "jira") {
+      const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
+      const issueKey = await createJiraIssue({
+        title,
+        body,
+        productHeroDir: options.productHeroDir,
+        config: options.config,
+        trackerParent: options.trackerParent,
+      });
+      trackerRefs.push(formatTrackerRef("jira", issueKey));
+      continue;
+    }
+
+    const createLinearIssue = options.createLinearIssue || defaultCreateLinearIssue;
+    const issueIdentifier = await createLinearIssue({
       title,
       body,
       productHeroDir: options.productHeroDir,
       config: options.config,
       trackerParent: options.trackerParent,
     });
-    trackerRefs.push(formatTrackerRef("jira", issueKey));
+    trackerRefs.push(formatTrackerRef("linear", issueIdentifier));
   }
 
   let updatedContent = removeVerticalSlicesSection(draft.content);

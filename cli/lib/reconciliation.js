@@ -16,6 +16,7 @@ const {
   getIssueTrackerProvider,
 } = require("./to-tickets");
 const { buildJiraReconciliationReadPlan } = require("./jira");
+const { buildLinearReconciliationReadPlan } = require("./linear");
 
 const UNASSIGNED_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
@@ -662,6 +663,10 @@ function buildTrackerReconciliationReadPlan(config) {
 
   if (provider === "jira") {
     return buildJiraReconciliationReadPlan(config);
+  }
+
+  if (provider === "linear") {
+    return buildLinearReconciliationReadPlan(config);
   }
 
   return {

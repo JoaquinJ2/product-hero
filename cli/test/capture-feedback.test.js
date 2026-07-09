@@ -37,6 +37,18 @@ function githubConfig() {
   return config;
 }
 
+function linearConfig() {
+  const config = saasConfig();
+  config.issue_tracker = {
+    provider: "linear",
+    sync_mode: "hybrid",
+    priority_authority: "md",
+    status_authority: "tracker",
+    workspace_id: "ENG",
+  };
+  return config;
+}
+
 function jiraConfig() {
   const config = saasConfig();
   config.issue_tracker = {
@@ -252,5 +264,24 @@ describe("writeTrackerFeedbackBugs", () => {
         }),
       /explicit \[Y\] consent/i
     );
+  });
+
+  it("creates Linear bug issues after explicit HITL approval", async () => {
+    const created = [];
+
+    const result = await writeTrackerFeedbackBugs({
+      productHeroDir: "/tmp/.product-hero",
+      config: linearConfig(),
+      items: [SAMPLE_BUG],
+      approved: true,
+      createLinearIssue: async ({ title, body }) => {
+        created.push({ title, body });
+        return "LIN-501";
+      },
+    });
+
+    assert.deepEqual(result.trackerRefs, ["linear:LIN-501"]);
+    assert.equal(result.provider, "linear");
+    assert.doesNotMatch(created[0].body, /cli\/lib\/sync\.js/);
   });
 });

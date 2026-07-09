@@ -15,6 +15,13 @@ const {
   buildJiraMcpSetupGuide,
   JIRA_ENV_VARS,
 } = require("../lib/jira");
+const {
+  loadLinearEnv,
+  getMissingLinearEnvVars,
+  getLinearWorkspaceId,
+  buildLinearMcpSetupGuide,
+  LINEAR_ENV_VARS,
+} = require("../lib/linear");
 
 const pkg = JSON.parse(
   readFileSync(join(__dirname, "../../package.json"), "utf8")
@@ -41,6 +48,8 @@ Commands:
   matt-info  Read Matt (AI Hero) tracker metadata without modifying Matt paths
   jira-setup Print Jira MCP setup steps (env var names only)
   jira-check Verify Jira credentials are present (no secret values)
+  linear-setup Print Linear MCP setup steps (env var names only)
+  linear-check Verify Linear credentials are present (no secret values)
 
 Options:
   --external   Store project state outside the repo (init only)
@@ -141,6 +150,41 @@ function runJiraCheck() {
   process.exit(0);
 }
 
+function runLinearSetup() {
+  const config = readConfig(args[1]);
+  if (getIssueTrackerProvider(config) !== "linear") {
+    console.error('issue_tracker.provider must be "linear" for linear-setup.');
+    process.exit(1);
+  }
+
+  console.log(buildLinearMcpSetupGuide(config));
+  console.log("");
+  console.log("See docs/agents/linear-mcp.md for skill-level tracker conventions.");
+  process.exit(0);
+}
+
+function runLinearCheck() {
+  const productHeroDir = resolve(args[1] || ".product-hero");
+  const config = readConfig(args[2]);
+  if (getIssueTrackerProvider(config) !== "linear") {
+    console.error('issue_tracker.provider must be "linear" for linear-check.');
+    process.exit(1);
+  }
+
+  const env = loadLinearEnv(productHeroDir);
+  const missing = getMissingLinearEnvVars(env);
+  if (missing.length > 0) {
+    console.error(`Missing Linear env vars: ${missing.join(", ")}`);
+    console.error(`Expected: ${Object.values(LINEAR_ENV_VARS).join(", ")}`);
+    process.exit(1);
+  }
+
+  const workspaceId = getLinearWorkspaceId(config);
+  console.log("Linear credentials present (values not shown).");
+  console.log(`Workspace id: ${workspaceId}`);
+  process.exit(0);
+}
+
 if (args.includes("--version") || args.includes("-V")) {
   console.log(pkg.version);
   process.exit(0);
@@ -186,6 +230,14 @@ try {
 
   if (command === "jira-check") {
     runJiraCheck();
+  }
+
+  if (command === "linear-setup") {
+    runLinearSetup();
+  }
+
+  if (command === "linear-check") {
+    runLinearCheck();
   }
 } catch (err) {
   console.error(`Error: ${err.message}`);

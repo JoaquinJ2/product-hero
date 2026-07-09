@@ -338,6 +338,24 @@ describe("buildTrackerReadPlan", () => {
     assert.match(plan.commands[0], /project = ACME/);
     assert.match(plan.summary, /prioritize/i);
   });
+
+  it("returns a read-only Linear MCP plan when provider is linear", () => {
+    const config = saasConfig();
+    config.issue_tracker = {
+      provider: "linear",
+      sync_mode: "hybrid",
+      priority_authority: "md",
+      status_authority: "tracker",
+      workspace_id: "ENG",
+    };
+
+    const plan = buildTrackerReadPlan(config);
+
+    assert.equal(plan.provider, "linear");
+    assert.equal(plan.workspaceId, "ENG");
+    assert.match(plan.commands[0], /ENG/);
+    assert.match(plan.summary, /prioritize/i);
+  });
 });
 
 describe("writePrioritizedRoadmap", () => {

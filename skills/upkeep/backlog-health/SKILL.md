@@ -28,7 +28,7 @@ Run the standard gate in `skills/context-map.md`. Redirect to `/bootstrap` or `/
 
 1. Run `runPreconditionGate()` from `cli/lib/gate.js`.
 2. Load reconciliation context with `loadReconciliationContext()` — roadmap, draft/live specs (`readOnly: true`).
-3. When tracker is connected, use `buildTrackerReconciliationReadPlan()` to fetch open issues read-only (GitHub `gh`, Jira MCP — see `docs/agents/jira-mcp.md`).
+3. When tracker is connected, use `buildTrackerReconciliationReadPlan()` to fetch open issues read-only (GitHub `gh`, Jira MCP, Linear MCP — see `docs/agents/jira-mcp.md` and `docs/agents/linear-mcp.md`).
 4. Run `runBacklogHealthChecks()` to flag:
    - **Duplicates** — repeated `{{core_entities.delivery_unit}}` slugs in `roadmap.md`
    - **Orphan specs** — spec files not listed in roadmap
