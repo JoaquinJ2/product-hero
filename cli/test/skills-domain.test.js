@@ -206,4 +206,36 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /roadmap\.md/);
     assert.match(contextMap, /read-only/i);
   });
+
+  it("review-spec documents spec-axis gate, ship block, and CLI helpers", () => {
+    const skill = readSkill("upkeep/review-spec/SKILL.md");
+    assert.match(skill, /Spec-axis/i);
+    assert.match(skill, /Prerequisite for `\/ship-spec`/);
+    assert.match(skill, /matched/i);
+    assert.match(skill, /gap/i);
+    assert.match(skill, /deviation/i);
+    assert.match(skill, /cli\/lib\/review-spec\.js/);
+    assert.match(skill, /buildSpecReviewReport/);
+    assert.match(skill, /assertShipAllowed/);
+    assert.match(skill, /buildTrackerAcReadPlan/);
+    assert.match(skill, /loadReviewSpecContext/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /Never mutate tracker/i);
+    assert.match(skill, /Writes: none/i);
+    assert.match(skill, /Never writes:.*external tracker/s);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /{{vocabulary\.spec_document_name}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /embedded vertical slices/i);
+    assert.match(skill, /\/to-spec/);
+  });
+
+  it("documents review-spec in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/review-spec`/);
+    assert.match(contextMap, /blocks `\/ship-spec`/);
+    assert.match(contextMap, /read-only/i);
+  });
 });
