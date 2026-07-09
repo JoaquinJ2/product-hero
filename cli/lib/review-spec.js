@@ -11,6 +11,7 @@ const {
   isTrackerConnected,
   getIssueTrackerProvider,
 } = require("./to-tickets");
+const { buildJiraReadPlan } = require("./jira");
 
 const REVIEW_STATUS_MATCHED = "matched";
 const REVIEW_STATUS_GAP = "gap";
@@ -196,9 +197,18 @@ function buildTrackerAcReadPlan(config, trackerRefs) {
       commands.push("gh issue list --state open --json number,title,body,labels");
     }
   } else if (provider === "jira") {
-    for (const ref of trackerRefs) {
-      commands.push(`Read Jira issue ${ref} via MCP (read-only).`);
-    }
+    const plan = buildJiraReadPlan(config, {
+      refs: trackerRefs,
+      purpose: "review-spec acceptance criteria cross-check",
+    });
+
+    return {
+      ...plan,
+      summary: interpolate(
+        "Connected tracker ({{issue_tracker.provider}}) is read-only for /review-spec. Fetch tracker ACs to cross-check the authoritative spec MD. Never mutate issues without explicit HITL.",
+        config
+      ),
+    };
   } else if (provider === "linear") {
     for (const ref of trackerRefs) {
       commands.push(`Read Linear issue ${ref} via MCP (read-only).`);

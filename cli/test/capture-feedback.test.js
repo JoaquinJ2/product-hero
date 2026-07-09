@@ -13,6 +13,7 @@ const {
   buildSynthesisInputNotes,
   buildTrackerBugHitlPlan,
   runCaptureFeedback,
+  writeTrackerFeedbackBugs,
 } = require("../lib/capture-feedback");
 
 function saasConfig() {
@@ -32,6 +33,18 @@ function githubConfig() {
     priority_authority: "md",
     status_authority: "tracker",
     workspace_id: "acme/login-app",
+  };
+  return config;
+}
+
+function jiraConfig() {
+  const config = saasConfig();
+  config.issue_tracker = {
+    provider: "jira",
+    sync_mode: "hybrid",
+    priority_authority: "md",
+    status_authority: "tracker",
+    workspace_id: "ACME",
   };
   return config;
 }
@@ -203,5 +216,41 @@ describe("runCaptureFeedback", () => {
     assert.equal(result.requiresHitl, false);
     assert.match(result.synthesisNotes, /SSO redirect fails/);
     assert.match(result.synthesisNotes, /Bulk invite from CSV/);
+  });
+});
+
+describe("writeTrackerFeedbackBugs", () => {
+  it("creates Jira bug issues after explicit HITL approval", async () => {
+    const created = [];
+
+    const result = await writeTrackerFeedbackBugs({
+      productHeroDir: "/tmp/.product-hero",
+      config: jiraConfig(),
+      items: [SAMPLE_BUG],
+      approved: true,
+      createJiraIssue: async ({ title, body, issueType }) => {
+        created.push({ title, body, issueType });
+        return "ACME-501";
+      },
+    });
+
+    assert.deepEqual(result.trackerRefs, ["jira:ACME-501"]);
+    assert.equal(created[0].issueType, "Bug");
+    assert.doesNotMatch(created[0].body, /cli\/lib\/sync\.js/);
+    assert.equal(result.nextSkill, NEXT_SKILL_AFTER_CAPTURE);
+  });
+
+  it("requires explicit [Y] approval before creating Jira bugs", async () => {
+    await assert.rejects(
+      () =>
+        writeTrackerFeedbackBugs({
+          productHeroDir: "/tmp/.product-hero",
+          config: jiraConfig(),
+          items: [SAMPLE_BUG],
+          approved: false,
+          createJiraIssue: async () => "ACME-501",
+        }),
+      /explicit \[Y\] consent/i
+    );
   });
 });

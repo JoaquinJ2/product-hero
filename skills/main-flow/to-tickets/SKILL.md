@@ -29,6 +29,8 @@ Run the standard gate in `skills/context-map.md`. **Requires an existing draft s
 6. Never store local ticket copies when tracker is connected — refs in frontmatter only. In md-only mode, never create separate local ticket files — slices live only inside the draft spec.
 7. Suggest `/handoff` after slices are created.
 
+For **Jira** (`provider: jira`), run `npx product-hero jira-setup` once per repo. See `docs/agents/jira-mcp.md`.
+
 ## md-only embedded format
 
 Insert `## Vertical Slices` before `## Out of Scope` in the draft spec:
@@ -63,8 +65,10 @@ When scripting or automating slice work, use the package library (do not duplica
 - `cli/lib/to-tickets.js` — `findDraftSpec()`, `requireDraftSpec()`, `buildVerticalSlicesSection()`, `embedVerticalSlicesInSpec()`, `writeEmbeddedVerticalSlices()`
 - **md-only:** `writeEmbeddedVerticalSlices()` returns `{ mode: "md-only", draftRelativePath, sliceCount, nextSkill: "/handoff" }`.
 - **Tracker connected (GitHub):** `prepareTrackerVerticalSlices()` returns `{ mode: "tracker", status: "pending-consent", consentTable, consentRows, ... }` — present `consentTable` and wait for `[Y]` before any mutation.
-- **Tracker write (after `[Y]`):** `writeTrackerVerticalSlices({ approved: true, ... })` creates GitHub issues via `gh`, updates spec frontmatter with `tracker_refs` / `tracker_parent`, and removes any embedded `## Vertical Slices` section. Returns `{ mode: "tracker", trackerRefs, trackerParent, nextSkill: "/handoff" }`.
-- **Migration helpers:** `parseEmbeddedVerticalSlices()`, `removeVerticalSlicesSection()`, `updateSpecTrackerFrontmatter()`, `buildHitlConsentTable()`, `buildGitHubIssueBody()`
+- **Tracker connected (Jira):** same HITL flow; `writeTrackerVerticalSlices({ approved: true, createJiraIssue })` creates issues via CLI-injected credentials and writes `jira:KEY` refs. Reads use Jira MCP (see `docs/agents/jira-mcp.md`).
+- **Tracker write (after `[Y]`):** `writeTrackerVerticalSlices({ approved: true, ... })` creates GitHub issues via `gh` or Jira issues via REST (CLI credentials), updates spec frontmatter with `tracker_refs` / `tracker_parent`, and removes any embedded `## Vertical Slices` section. Returns `{ mode: "tracker", trackerRefs, trackerParent, nextSkill: "/handoff" }`.
+- **Migration helpers:** `parseEmbeddedVerticalSlices()`, `removeVerticalSlicesSection()`, `updateSpecTrackerFrontmatter()`, `buildHitlConsentTable()`, `buildGitHubIssueBody()`, `buildTrackerIssueBody()`
+- **Jira helpers:** `cli/lib/jira.js` — `buildJiraReadPlan()`, `buildJiraIssueBody()`, `buildJiraWriteHitlPlan()`, `defaultCreateJiraIssue()`, `buildJiraMcpSetupGuide()`
 - `cli/lib/to-spec.js` — `parseSpecFrontmatter()` when reading draft specs
 - `cli/lib/glossary.js` — `assertProductHeroWritePath()` before any write under `.product-hero/`
 

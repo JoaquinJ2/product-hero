@@ -1,6 +1,7 @@
 const { readFileSync, writeFileSync, existsSync } = require("fs");
 const { join } = require("path");
 const { getConfigValue, interpolate } = require("./interpolate");
+const { buildJiraReadPlan } = require("./jira");
 const { defaultPrioritizationFramework } = require("./bootstrap");
 const { CONTEXT_DIR } = require("./context");
 const { assertProductHeroWritePath } = require("./glossary");
@@ -495,9 +496,19 @@ function buildTrackerReadPlan(config) {
       "gh issue list --state open --json number,title,labels,body",
       "gh issue view <number> --comments",
     ],
-    jira: ["Read open issues via Jira MCP (read-only; no transitions or edits)."],
-    linear: ["Read open issues via Linear MCP (read-only; no mutations)."],
   };
+
+  if (provider === "jira") {
+    const plan = buildJiraReadPlan(config, { purpose: "prioritization context" });
+
+    return {
+      ...plan,
+      summary: interpolate(
+        "Connected tracker ({{issue_tracker.provider}}) is read-only for /prioritize. Never create, update, or close issues without explicit HITL.",
+        config
+      ),
+    };
+  }
 
   const commands = commandsByProvider[provider] || [
     `Read open issues from ${provider} (read-only).`,

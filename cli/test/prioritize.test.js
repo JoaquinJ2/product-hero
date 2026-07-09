@@ -320,6 +320,24 @@ describe("buildTrackerReadPlan", () => {
     assert.equal(plan.commands.length, 0);
     assert.match(plan.summary, /md-only/i);
   });
+
+  it("returns a read-only Jira MCP plan when provider is jira", () => {
+    const config = saasConfig();
+    config.issue_tracker = {
+      provider: "jira",
+      sync_mode: "hybrid",
+      priority_authority: "md",
+      status_authority: "tracker",
+      workspace_id: "ACME",
+    };
+
+    const plan = buildTrackerReadPlan(config);
+
+    assert.equal(plan.provider, "jira");
+    assert.equal(plan.projectKey, "ACME");
+    assert.match(plan.commands[0], /project = ACME/);
+    assert.match(plan.summary, /prioritize/i);
+  });
 });
 
 describe("writePrioritizedRoadmap", () => {

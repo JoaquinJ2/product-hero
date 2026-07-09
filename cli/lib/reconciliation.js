@@ -15,6 +15,7 @@ const {
   isTrackerConnected,
   getIssueTrackerProvider,
 } = require("./to-tickets");
+const { buildJiraReconciliationReadPlan } = require("./jira");
 
 const UNASSIGNED_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
@@ -657,9 +658,11 @@ function buildTrackerReconciliationReadPlan(config) {
   /** @type {Record<string, string[]>} */
   const commandsByProvider = {
     github: ["gh issue list --state open --json number,title,labels,state"],
-    jira: ["Read open Jira issues via MCP (read-only)."],
-    linear: ["Read open Linear issues via MCP (read-only)."],
   };
+
+  if (provider === "jira") {
+    return buildJiraReconciliationReadPlan(config);
+  }
 
   return {
     provider,

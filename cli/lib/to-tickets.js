@@ -2,6 +2,7 @@ const { writeFileSync, readFileSync } = require("fs");
 const { join, posix } = require("path");
 const { execFileSync } = require("child_process");
 const { assertProductHeroWritePath } = require("./glossary");
+const { buildHitlConsentTable } = require("./hitl");
 const {
   toSlug,
   getSpecFolders,
@@ -9,6 +10,7 @@ const {
   buildSpecFrontmatter,
   listMarkdownFilesRecursive,
 } = require("./to-spec");
+const { buildJiraIssueBody, defaultCreateJiraIssue } = require("./jira");
 
 const NEXT_SKILL_SUGGESTION = "/handoff";
 const VERTICAL_SLICES_MARKER =
@@ -107,47 +109,6 @@ function buildGitHubIssueBody(slice, context) {
   }
 
   return lines.join("\n").trimEnd();
-}
-
-/**
- * @param {{
- *   action: string,
- *   ticketId: string,
- *   proposedChange: string,
- *   strategicReason: string
- * }} row
- * @returns {string}
- */
-function formatHitlConsentRow(row) {
-  return `| ${row.action} | ${row.ticketId} | ${row.proposedChange} | ${row.strategicReason} |`;
-}
-
-/**
- * @param {{
- *   platform: string,
- *   rows: Array<{
- *     action: string,
- *     ticketId: string,
- *     proposedChange: string,
- *     strategicReason: string
- *   }>
- * }} options
- * @returns {string}
- */
-function buildHitlConsentTable(options) {
-  const header =
-    "| External action | Ticket / element ID | Proposed change | Strategic reason |";
-  const divider = "|---|---|---|---|";
-  const rows = options.rows.map(formatHitlConsentRow);
-
-  return [
-    header,
-    divider,
-    ...rows,
-    "",
-    "⚠️ Awaiting explicit consent. Reply [Y] to confirm and apply these changes on " +
-      `${options.platform}, or describe adjustments needed.`,
-  ].join("\n");
 }
 
 /**
@@ -256,13 +217,42 @@ function trackerPlatformLabel(config) {
  *   strategicReason: string
  * }>}
  */
-function buildTrackerConsentRows(slices, strategicReason) {
+function buildTrackerConsentRows(slices, strategicReason, provider) {
+  const action = provider === "jira" ? "Create Jira issue" : "Create issue";
+
   return slices.map((slice, index) => ({
-    action: "Create issue",
+    action,
     ticketId: "(new)",
     proposedChange: `Title: Slice ${index + 1}: ${slice.title.trim()}`,
     strategicReason: `${strategicReason} (slice ${index + 1}/${slices.length})`,
   }));
+}
+
+/**
+ * @param {VerticalSlice} slice
+ * @param {{
+ *   deliveryUnit: string,
+ *   parentUnit: string,
+ *   trackerParent?: string | null
+ * }} context
+ * @param {string} provider
+ * @returns {string}
+ */
+function buildTrackerIssueBody(slice, context, provider) {
+  if (provider === "jira") {
+    return buildJiraIssueBody(slice, context);
+  }
+
+  return buildGitHubIssueBody(slice, context);
+}
+
+/**
+ * @param {string} provider
+ */
+function assertTrackerWriteProviderSupported(provider) {
+  if (!["github", "jira"].includes(provider)) {
+    throw new Error(`Tracker provider "${provider}" is not supported yet.`);
+  }
 }
 
 /**
@@ -341,9 +331,7 @@ function prepareTrackerVerticalSlices(options) {
   }
 
   const provider = getIssueTrackerProvider(options.config);
-  if (provider !== "github") {
-    throw new Error(`Tracker provider "${provider}" is not supported yet.`);
-  }
+  assertTrackerWriteProviderSupported(provider);
 
   const draft = requireDraftSpec(
     options.productHeroDir,
@@ -351,7 +339,11 @@ function prepareTrackerVerticalSlices(options) {
     options.deliveryUnit
   );
   const slices = resolveTrackerSlices(options, draft.content);
-  const consentRows = buildTrackerConsentRows(slices, options.strategicReason);
+  const consentRows = buildTrackerConsentRows(
+    slices,
+    options.strategicReason,
+    provider
+  );
   const consentTable = buildHitlConsentTable({
     platform: trackerPlatformLabel(options.config),
     rows: consentRows,
@@ -376,18 +368,25 @@ function prepareTrackerVerticalSlices(options) {
  *   trackerParent?: string | null,
  *   approved: boolean,
  *   repoRoot?: string,
- *   createGitHubIssue?: (options: { title: string, body: string, cwd?: string }) => number
+ *   createGitHubIssue?: (options: { title: string, body: string, cwd?: string }) => number,
+ *   createJiraIssue?: (options: {
+ *     title: string,
+ *     body: string,
+ *     productHeroDir: string,
+ *     config: Record<string, unknown>,
+ *     trackerParent?: string | null
+ *   }) => Promise<string> | string
  * }} options
- * @returns {{
+ * @returns {Promise<{
  *   mode: "tracker",
  *   draftRelativePath: string,
  *   sliceCount: number,
  *   trackerRefs: string[],
  *   trackerParent: string | null,
  *   nextSkill: string
- * }}
+ * }>}
  */
-function writeTrackerVerticalSlices(options) {
+async function writeTrackerVerticalSlices(options) {
   if (!options.approved) {
     throw new Error("Explicit [Y] consent required before creating tracker issues.");
   }
@@ -399,9 +398,7 @@ function writeTrackerVerticalSlices(options) {
   }
 
   const provider = getIssueTrackerProvider(options.config);
-  if (provider !== "github") {
-    throw new Error(`Tracker provider "${provider}" is not supported yet.`);
-  }
+  assertTrackerWriteProviderSupported(provider);
 
   const draft = requireDraftSpec(
     options.productHeroDir,
@@ -412,22 +409,40 @@ function writeTrackerVerticalSlices(options) {
   const parsed = parseSpecFrontmatter(draft.content);
   const parentUnit =
     typeof parsed.parent_unit === "string" ? parsed.parent_unit : toSlug(options.deliveryUnit);
-  const createIssue = options.createGitHubIssue || defaultCreateGitHubIssue;
   const cwd = options.repoRoot || join(options.productHeroDir, "..");
 
   /** @type {string[]} */
   const trackerRefs = [];
 
-  slices.forEach((slice, index) => {
+  for (const [index, slice] of slices.entries()) {
     const title = `Slice ${index + 1}: ${slice.title.trim()}`;
-    const body = buildGitHubIssueBody(slice, {
-      deliveryUnit: toSlug(options.deliveryUnit),
-      parentUnit,
+    const body = buildTrackerIssueBody(
+      slice,
+      {
+        deliveryUnit: toSlug(options.deliveryUnit),
+        parentUnit,
+        trackerParent: options.trackerParent,
+      },
+      provider
+    );
+
+    if (provider === "github") {
+      const createIssue = options.createGitHubIssue || defaultCreateGitHubIssue;
+      const issueNumber = createIssue({ title, body, cwd });
+      trackerRefs.push(formatTrackerRef("github", issueNumber));
+      continue;
+    }
+
+    const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
+    const issueKey = await createJiraIssue({
+      title,
+      body,
+      productHeroDir: options.productHeroDir,
+      config: options.config,
       trackerParent: options.trackerParent,
     });
-    const issueNumber = createIssue({ title, body, cwd });
-    trackerRefs.push(formatTrackerRef("github", issueNumber));
-  });
+    trackerRefs.push(formatTrackerRef("jira", issueKey));
+  }
 
   let updatedContent = removeVerticalSlicesSection(draft.content);
   updatedContent = updateSpecTrackerFrontmatter(updatedContent, {
@@ -640,6 +655,8 @@ module.exports = {
   getIssueTrackerProvider,
   formatTrackerRef,
   buildGitHubIssueBody,
+  buildTrackerIssueBody,
+  assertTrackerWriteProviderSupported,
   buildHitlConsentTable,
   parseEmbeddedVerticalSlices,
   removeVerticalSlicesSection,

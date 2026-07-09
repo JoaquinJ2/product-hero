@@ -359,7 +359,7 @@ describe("session continuity skills package", () => {
     assert.match(skill, /buildTrackerBugHitlPlan/);
     assert.match(skill, /buildSynthesisInputNotes/);
     assert.match(skill, /cli\/lib\/capture-feedback\.js/);
-    assert.match(skill, /runCaptureFeedback/);
+    assert.match(skill, /writeTrackerFeedbackBugs/);
     assert.match(skill, /Preconditions/i);
     assert.match(skill, /{{core_entities\.delivery_unit}}/);
     assert.match(skill, /English persistence/i);
@@ -374,5 +374,15 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /synthesis notes/i);
     assert.match(contextMap, /no spec required/i);
     assert.match(contextMap, /`\/handoff`/);
+  });
+
+  it("to-tickets documents Jira tracker integration helpers", () => {
+    const skill = readSkill("main-flow/to-tickets/SKILL.md");
+    assert.match(skill, /cli\/lib\/jira\.js/);
+    assert.match(skill, /docs\/agents\/jira-mcp\.md/);
+    assert.match(skill, /jira-setup/);
+    assert.match(skill, /buildJiraReadPlan/);
+    assert.match(skill, /buildJiraWriteHitlPlan/);
+    assert.match(skill, /Tracker connected \(Jira\)/);
   });
 });

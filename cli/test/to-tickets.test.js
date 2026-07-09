@@ -19,6 +19,7 @@ const {
   isTrackerConnected,
   formatTrackerRef,
   buildGitHubIssueBody,
+  buildTrackerIssueBody,
   buildHitlConsentTable,
   parseEmbeddedVerticalSlices,
   removeVerticalSlicesSection,
@@ -276,6 +277,18 @@ function githubConfig() {
   return config;
 }
 
+function jiraConfig() {
+  const config = sampleConfig();
+  config.issue_tracker = {
+    provider: "jira",
+    sync_mode: "hybrid",
+    priority_authority: "md",
+    status_authority: "tracker",
+    workspace_id: "ACME",
+  };
+  return config;
+}
+
 describe("isTrackerConnected", () => {
   it("returns false for md-only provider", () => {
     assert.equal(isTrackerConnected(sampleConfig()), false);
@@ -420,15 +433,52 @@ describe("prepareTrackerVerticalSlices", () => {
 
     rmSync(repo, { recursive: true, force: true });
   });
+
+  it("returns a Jira HITL consent plan when provider is jira", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-jira-prepare-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+
+    const result = prepareTrackerVerticalSlices({
+      productHeroDir,
+      config: jiraConfig(),
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+      strategicReason: "Break login-sso into executable tracer bullets",
+    });
+
+    assert.equal(result.mode, "tracker");
+    assert.match(result.consentTable, /Create Jira issue/);
+    assert.match(result.consentTable, /Jira/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+});
+
+describe("buildTrackerIssueBody", () => {
+  it("builds Jira-formatted bodies for vertical slices", () => {
+    const body = buildTrackerIssueBody(
+      SAMPLE_SLICES[0],
+      {
+        deliveryUnit: "login-sso",
+        parentUnit: "acme-corp",
+        trackerParent: "jira:ACME-100",
+      },
+      "jira"
+    );
+
+    assert.match(body, /jira:ACME-100/);
+    assert.match(body, /Acceptance Criteria/);
+    assert.doesNotMatch(body, /## Parent/);
+  });
 });
 
 describe("writeTrackerVerticalSlices", () => {
-  it("requires explicit [Y] approval before creating issues", () => {
+  it("requires explicit [Y] approval before creating issues", async () => {
     const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-approve-"));
     const { productHeroDir } = seedDraftSpec(repo);
     const trackerConfig = githubConfig();
 
-    assert.throws(
+    await assert.rejects(
       () =>
         writeTrackerVerticalSlices({
           productHeroDir,
@@ -444,13 +494,13 @@ describe("writeTrackerVerticalSlices", () => {
     rmSync(repo, { recursive: true, force: true });
   });
 
-  it("creates GitHub issues and updates spec frontmatter on approval", () => {
+  it("creates GitHub issues and updates spec frontmatter on approval", async () => {
     const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-tracker-write-"));
     const { productHeroDir } = seedDraftSpec(repo);
     const config = githubConfig();
     const created = [];
 
-    const result = writeTrackerVerticalSlices({
+    const result = await writeTrackerVerticalSlices({
       productHeroDir,
       config,
       deliveryUnit: "login-sso",
@@ -489,7 +539,7 @@ describe("writeTrackerVerticalSlices", () => {
     rmSync(repo, { recursive: true, force: true });
   });
 
-  it("migrates embedded slices to tracker issues and removes the local section", () => {
+  it("migrates embedded slices to tracker issues and removes the local section", async () => {
     const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-migrate-"));
     const { productHeroDir, config } = seedDraftSpec(repo);
 
@@ -503,7 +553,7 @@ describe("writeTrackerVerticalSlices", () => {
     const migratedConfig = githubConfig();
     const created = [];
 
-    const result = writeTrackerVerticalSlices({
+    const result = await writeTrackerVerticalSlices({
       productHeroDir,
       config: migratedConfig,
       deliveryUnit: "login-sso",
@@ -528,11 +578,47 @@ describe("writeTrackerVerticalSlices", () => {
     rmSync(repo, { recursive: true, force: true });
   });
 
-  it("rejects md-only configs", () => {
+  it("creates Jira issues and updates spec frontmatter on approval", async () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-jira-write-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+    const config = jiraConfig();
+    const created = [];
+
+    const result = await writeTrackerVerticalSlices({
+      productHeroDir,
+      config,
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+      trackerParent: "jira:ACME-100",
+      approved: true,
+      createJiraIssue: async ({ title, body }) => {
+        created.push({ title, body });
+        return `ACME-${100 + created.length}`;
+      },
+    });
+
+    assert.equal(result.mode, "tracker");
+    assert.deepEqual(result.trackerRefs, ["jira:ACME-101", "jira:ACME-102"]);
+    assert.equal(result.trackerParent, "jira:ACME-100");
+    assert.equal(created.length, 2);
+    assert.match(created[0].body, /Acceptance Criteria/);
+
+    const draft = readFileSync(
+      join(productHeroDir, result.draftRelativePath),
+      "utf8"
+    );
+    assert.match(draft, /tracker_parent: jira:ACME-100/);
+    assert.match(draft, /tracker_refs:\n  - jira:ACME-101\n  - jira:ACME-102/);
+    assert.doesNotMatch(draft, /## Vertical Slices/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("rejects md-only configs", async () => {
     const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-tracker-mdonly-"));
     const { productHeroDir, config } = seedDraftSpec(repo);
 
-    assert.throws(
+    await assert.rejects(
       () =>
         writeTrackerVerticalSlices({
           productHeroDir,

@@ -1,10 +1,12 @@
 const { getConfigValue, interpolate } = require("./interpolate");
+const { buildHitlConsentTable } = require("./hitl");
 const {
-  buildHitlConsentTable,
   isMdOnlyMode,
   isTrackerConnected,
   getIssueTrackerProvider,
+  formatTrackerRef,
 } = require("./to-tickets");
+const { defaultCreateJiraIssue } = require("./jira");
 
 const ROUTE_SYNTHESIS = "synthesis-input";
 const ROUTE_TRACKER_BUG = "tracker-bug";
@@ -255,6 +257,22 @@ function buildTrackerBugConsentRows(items) {
 }
 
 /**
+ * @param {string} provider
+ * @param {ReturnType<typeof buildTrackerBugConsentRows>} rows
+ * @returns {ReturnType<typeof buildTrackerBugConsentRows>}
+ */
+function labelTrackerBugConsentRows(provider, rows) {
+  if (provider !== "jira") {
+    return rows;
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    action: "Create Jira bug issue",
+  }));
+}
+
+/**
  * @param {Record<string, unknown>} config
  * @param {FeedbackItem[]} items
  * @returns {{
@@ -273,7 +291,10 @@ function buildTrackerBugHitlPlan(config, items) {
 
   const provider = getIssueTrackerProvider(config);
   const vocabulary = getCaptureFeedbackVocabulary(config);
-  const consentRows = buildTrackerBugConsentRows(items);
+  const consentRows = labelTrackerBugConsentRows(
+    provider,
+    buildTrackerBugConsentRows(items)
+  );
   const issueBodies = items.map(buildFeedbackItemUserFacingBody);
 
   return {
@@ -336,6 +357,68 @@ function runCaptureFeedback(config, options = {}) {
   };
 }
 
+/**
+ * @param {{
+ *   productHeroDir: string,
+ *   config: Record<string, unknown>,
+ *   items: FeedbackItem[],
+ *   approved: boolean,
+ *   trackerParent?: string | null,
+ *   createJiraIssue?: (options: {
+ *     title: string,
+ *     body: string,
+ *     productHeroDir: string,
+ *     config: Record<string, unknown>,
+ *     trackerParent?: string | null,
+ *     issueType?: string
+ *   }) => Promise<string> | string
+ * }} options
+ * @returns {Promise<{
+ *   provider: "jira",
+ *   trackerRefs: string[],
+ *   issueBodies: string[],
+ *   nextSkill: string
+ * }>}
+ */
+async function writeTrackerFeedbackBugs(options) {
+  if (!options.approved) {
+    throw new Error("Explicit [Y] consent required before creating tracker issues.");
+  }
+
+  if (!isTrackerConnected(options.config)) {
+    throw new Error("writeTrackerFeedbackBugs requires a connected issue tracker.");
+  }
+
+  const provider = getIssueTrackerProvider(options.config);
+  if (provider !== "jira") {
+    throw new Error(`writeTrackerFeedbackBugs for provider "${provider}" is not supported yet.`);
+  }
+
+  const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
+  /** @type {string[]} */
+  const trackerRefs = [];
+  const issueBodies = options.items.map(buildFeedbackItemUserFacingBody);
+
+  for (const item of options.items) {
+    const issueKey = await createJiraIssue({
+      title: item.title.trim(),
+      body: buildFeedbackItemUserFacingBody(item),
+      productHeroDir: options.productHeroDir,
+      config: options.config,
+      trackerParent: options.trackerParent ?? null,
+      issueType: "Bug",
+    });
+    trackerRefs.push(formatTrackerRef("jira", issueKey));
+  }
+
+  return {
+    provider: "jira",
+    trackerRefs,
+    issueBodies,
+    nextSkill: NEXT_SKILL_AFTER_CAPTURE,
+  };
+}
+
 module.exports = {
   ROUTE_SYNTHESIS,
   ROUTE_TRACKER_BUG,
@@ -349,4 +432,5 @@ module.exports = {
   buildTrackerBugConsentRows,
   buildTrackerBugHitlPlan,
   runCaptureFeedback,
+  writeTrackerFeedbackBugs,
 };

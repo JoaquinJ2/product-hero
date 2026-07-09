@@ -176,6 +176,24 @@ describe("buildTrackerAcReadPlan", () => {
     assert.equal(plan.commands.length, 0);
     assert.match(plan.summary, /embedded vertical slices/i);
   });
+
+  it("returns Jira MCP read commands for tracker_refs", () => {
+    const config = saasConfig();
+    config.issue_tracker = {
+      provider: "jira",
+      sync_mode: "hybrid",
+      priority_authority: "md",
+      status_authority: "tracker",
+      workspace_id: "ACME",
+    };
+
+    const plan = buildTrackerAcReadPlan(config, ["jira:ACME-101"]);
+
+    assert.equal(plan.provider, "jira");
+    assert.match(plan.commands[0], /ACME-101/);
+    assert.match(plan.commands[0], /read-only/i);
+    assert.match(plan.summary, /review-spec/i);
+  });
 });
 
 describe("buildReviewSpecBrief", () => {
