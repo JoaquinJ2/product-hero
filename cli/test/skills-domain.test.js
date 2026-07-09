@@ -77,6 +77,23 @@ describe("domain discovery skills package", () => {
     assert.match(skill, /Never writes:.*root `CONTEXT\.md`/s);
   });
 
+  it("decision-map documents map format, handoff, and CLI helpers", () => {
+    const skill = readSkill("shaping/decision-map/SKILL.md");
+    assert.match(skill, /folder_mapping\.maps/);
+    assert.match(skill, /Session handoff/i);
+    assert.match(skill, /cli\/lib\/decision-map\.js/);
+    assert.match(skill, /writeDecisionMap/);
+    assert.match(skill, /updateDecisionTicket/);
+    assert.match(skill, /buildHandoffSummary/);
+    assert.match(skill, /domain-modeling/i);
+    assert.match(skill, /skills\/domain-modeling\/SKILL\.md/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /Never writes:.*root `CONTEXT\.md`/s);
+    assert.match(skill, /Never writes:.*external tracker/s);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /\/handoff/);
+  });
+
   it("to-tickets documents md-only embedding, migration path, and CLI helpers", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
     assert.match(skill, /## Vertical Slices/);
