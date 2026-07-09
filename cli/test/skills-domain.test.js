@@ -85,6 +85,8 @@ describe("domain discovery skills package", () => {
     assert.match(skill, /tracker_refs/);
     assert.match(skill, /cli\/lib\/to-tickets\.js/);
     assert.match(skill, /writeEmbeddedVerticalSlices/);
+    assert.match(skill, /prepareTrackerVerticalSlices/);
+    assert.match(skill, /writeTrackerVerticalSlices/);
     assert.match(skill, /Requires an existing draft spec/i);
     assert.match(skill, /Never.*separate local ticket files/i);
     assert.match(skill, /English persistence/i);

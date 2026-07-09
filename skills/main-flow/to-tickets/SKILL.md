@@ -58,13 +58,15 @@ When `issue_tracker.provider` changes from `none` to a connected tracker:
 
 ## Implementation helpers
 
-When scripting or automating slice embedding in md-only mode, use the package library (do not duplicate logic):
+When scripting or automating slice work, use the package library (do not duplicate logic):
 
 - `cli/lib/to-tickets.js` — `findDraftSpec()`, `requireDraftSpec()`, `buildVerticalSlicesSection()`, `embedVerticalSlicesInSpec()`, `writeEmbeddedVerticalSlices()`
+- **md-only:** `writeEmbeddedVerticalSlices()` returns `{ mode: "md-only", draftRelativePath, sliceCount, nextSkill: "/handoff" }`.
+- **Tracker connected (GitHub):** `prepareTrackerVerticalSlices()` returns `{ mode: "tracker", status: "pending-consent", consentTable, consentRows, ... }` — present `consentTable` and wait for `[Y]` before any mutation.
+- **Tracker write (after `[Y]`):** `writeTrackerVerticalSlices({ approved: true, ... })` creates GitHub issues via `gh`, updates spec frontmatter with `tracker_refs` / `tracker_parent`, and removes any embedded `## Vertical Slices` section. Returns `{ mode: "tracker", trackerRefs, trackerParent, nextSkill: "/handoff" }`.
+- **Migration helpers:** `parseEmbeddedVerticalSlices()`, `removeVerticalSlicesSection()`, `updateSpecTrackerFrontmatter()`, `buildHitlConsentTable()`, `buildGitHubIssueBody()`
 - `cli/lib/to-spec.js` — `parseSpecFrontmatter()` when reading draft specs
 - `cli/lib/glossary.js` — `assertProductHeroWritePath()` before any write under `.product-hero/`
-
-`writeEmbeddedVerticalSlices()` returns `{ mode: "md-only", draftRelativePath, sliceCount, nextSkill: "/handoff" }`.
 
 ## Side effects
 

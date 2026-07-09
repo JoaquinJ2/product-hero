@@ -16,6 +16,15 @@ const {
   NEXT_SKILL_SUGGESTION,
   VERTICAL_SLICES_MARKER,
   isMdOnlyMode,
+  isTrackerConnected,
+  formatTrackerRef,
+  buildGitHubIssueBody,
+  buildHitlConsentTable,
+  parseEmbeddedVerticalSlices,
+  removeVerticalSlicesSection,
+  updateSpecTrackerFrontmatter,
+  prepareTrackerVerticalSlices,
+  writeTrackerVerticalSlices,
   buildVerticalSlicesSection,
   embedVerticalSlicesInSpec,
   findDraftSpec,
@@ -249,6 +258,291 @@ describe("writeEmbeddedVerticalSlices", () => {
           slices: SAMPLE_SLICES,
         }),
       /no draft spec found/i
+    );
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+});
+
+function githubConfig() {
+  const config = sampleConfig();
+  config.issue_tracker = {
+    provider: "github",
+    sync_mode: "hybrid",
+    priority_authority: "md",
+    status_authority: "tracker",
+    workspace_id: "acme/login-app",
+  };
+  return config;
+}
+
+describe("isTrackerConnected", () => {
+  it("returns false for md-only provider", () => {
+    assert.equal(isTrackerConnected(sampleConfig()), false);
+  });
+
+  it("returns true when github is configured", () => {
+    assert.equal(isTrackerConnected(githubConfig()), true);
+  });
+});
+
+describe("formatTrackerRef", () => {
+  it("formats github refs as github:<number>", () => {
+    assert.equal(formatTrackerRef("github", 42), "github:42");
+  });
+});
+
+describe("buildGitHubIssueBody", () => {
+  it("writes English scope and acceptance criteria", () => {
+    const body = buildGitHubIssueBody(SAMPLE_SLICES[0], {
+      deliveryUnit: "login-sso",
+      parentUnit: "acme-corp",
+    });
+
+    assert.match(body, /## Parent/);
+    assert.match(body, /Delivery unit: login-sso/);
+    assert.match(body, /End-to-end: login button/);
+    assert.match(body, /- \[ \] Given an unauthenticated user/);
+  });
+});
+
+describe("buildHitlConsentTable", () => {
+  it("builds a consent table with placeholder ticket IDs", () => {
+    const table = buildHitlConsentTable({
+      platform: "GitHub",
+      rows: [
+        {
+          action: "Create issue",
+          ticketId: "(new)",
+          proposedChange: "Title: Basic SSO redirect",
+          strategicReason: "Vertical tracer bullet 1 for login-sso",
+        },
+      ],
+    });
+
+    assert.match(table, /\| External action \| Ticket \/ element ID \| Proposed change \| Strategic reason \|/);
+    assert.match(table, /Create issue/);
+    assert.match(table, /\(new\)/);
+    assert.match(table, /Awaiting explicit consent/);
+    assert.match(table, /Reply \[Y\]/);
+  });
+});
+
+describe("parseEmbeddedVerticalSlices", () => {
+  it("reads slices from an embedded ## Vertical Slices section", () => {
+    const section = buildVerticalSlicesSection(SAMPLE_SLICES);
+    const slices = parseEmbeddedVerticalSlices(section);
+
+    assert.equal(slices.length, 2);
+    assert.equal(slices[0].title, "Basic SSO redirect");
+    assert.match(slices[0].scope, /End-to-end: login button/);
+    assert.equal(slices[0].blockedBy, null);
+    assert.equal(slices[0].acceptanceCriteria.length, 2);
+    assert.equal(slices[1].blockedBy, "Slice 1");
+  });
+
+  it("returns an empty array when no embedded section exists", () => {
+    assert.deepEqual(parseEmbeddedVerticalSlices("## Out of Scope\n- none"), []);
+  });
+});
+
+describe("removeVerticalSlicesSection", () => {
+  it("removes the embedded section and md-only marker", () => {
+    const config = sampleConfig();
+    const spec = embedVerticalSlicesInSpec(
+      buildSpecDocument({
+        config,
+        deliveryUnit: "login-sso",
+        parentUnit: "acme-corp",
+        title: "Login SSO",
+      }),
+      buildVerticalSlicesSection(SAMPLE_SLICES)
+    );
+
+    const cleaned = removeVerticalSlicesSection(spec);
+    assert.doesNotMatch(cleaned, /## Vertical Slices/);
+    assert.doesNotMatch(cleaned, new RegExp(VERTICAL_SLICES_MARKER));
+    assert.match(cleaned, /## Out of Scope/);
+  });
+});
+
+describe("updateSpecTrackerFrontmatter", () => {
+  it("writes tracker_refs and tracker_parent into YAML frontmatter", () => {
+    const config = sampleConfig();
+    const spec = buildSpecDocument({
+      config,
+      deliveryUnit: "login-sso",
+      parentUnit: "acme-corp",
+      title: "Login SSO",
+    });
+
+    const updated = updateSpecTrackerFrontmatter(spec, {
+      trackerParent: "github:6",
+      trackerRefs: ["github:101", "github:102"],
+    });
+
+    assert.match(updated, /tracker_parent: github:6/);
+    assert.match(updated, /tracker_refs:\n  - github:101\n  - github:102/);
+    assert.match(updated, /updated: \d{4}-\d{2}-\d{2}/);
+  });
+});
+
+describe("prepareTrackerVerticalSlices", () => {
+  it("returns a HITL consent plan without mutating spec or tracker", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-prepare-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+    const config = githubConfig();
+    const before = readFileSync(
+      join(productHeroDir, "specs", "draft", "acme-corp", "login-sso.md"),
+      "utf8"
+    );
+
+    const result = prepareTrackerVerticalSlices({
+      productHeroDir,
+      config,
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+      strategicReason: "Break login-sso into executable tracer bullets",
+    });
+
+    assert.equal(result.mode, "tracker");
+    assert.equal(result.status, "pending-consent");
+    assert.equal(result.sliceCount, 2);
+    assert.match(result.consentTable, /Create issue/);
+    assert.match(result.consentTable, /\(new\)/);
+    assert.match(result.consentTable, /Awaiting explicit consent/);
+
+    const after = readFileSync(
+      join(productHeroDir, "specs", "draft", "acme-corp", "login-sso.md"),
+      "utf8"
+    );
+    assert.equal(before, after);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+});
+
+describe("writeTrackerVerticalSlices", () => {
+  it("requires explicit [Y] approval before creating issues", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-approve-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+    const trackerConfig = githubConfig();
+
+    assert.throws(
+      () =>
+        writeTrackerVerticalSlices({
+          productHeroDir,
+          config: trackerConfig,
+          deliveryUnit: "login-sso",
+          slices: SAMPLE_SLICES,
+          approved: false,
+          createGitHubIssue: () => 101,
+        }),
+      /explicit \[Y\] consent/i
+    );
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("creates GitHub issues and updates spec frontmatter on approval", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-tracker-write-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+    const config = githubConfig();
+    const created = [];
+
+    const result = writeTrackerVerticalSlices({
+      productHeroDir,
+      config,
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+      trackerParent: "github:6",
+      approved: true,
+      createGitHubIssue: ({ title, body }) => {
+        created.push({ title, body });
+        return 100 + created.length;
+      },
+    });
+
+    assert.equal(result.mode, "tracker");
+    assert.equal(result.sliceCount, 2);
+    assert.equal(result.nextSkill, NEXT_SKILL_SUGGESTION);
+    assert.deepEqual(result.trackerRefs, ["github:101", "github:102"]);
+    assert.equal(result.trackerParent, "github:6");
+    assert.equal(created.length, 2);
+    assert.match(created[0].title, /Basic SSO redirect/);
+    assert.match(created[0].body, /Given an unauthenticated user/);
+
+    const draft = readFileSync(
+      join(productHeroDir, result.draftRelativePath),
+      "utf8"
+    );
+    assert.match(draft, /tracker_parent: github:6/);
+    assert.match(draft, /tracker_refs:\n  - github:101\n  - github:102/);
+    assert.doesNotMatch(draft, /## Vertical Slices/);
+
+    const draftRoot = join(productHeroDir, "specs", "draft");
+    const markdownFiles = readdirSync(join(draftRoot, "acme-corp")).filter((name) =>
+      name.endsWith(".md")
+    );
+    assert.deepEqual(markdownFiles, ["login-sso.md"]);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("migrates embedded slices to tracker issues and removes the local section", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-migrate-"));
+    const { productHeroDir, config } = seedDraftSpec(repo);
+
+    writeEmbeddedVerticalSlices({
+      productHeroDir,
+      config,
+      deliveryUnit: "login-sso",
+      slices: SAMPLE_SLICES,
+    });
+
+    const migratedConfig = githubConfig();
+    const created = [];
+
+    const result = writeTrackerVerticalSlices({
+      productHeroDir,
+      config: migratedConfig,
+      deliveryUnit: "login-sso",
+      approved: true,
+      createGitHubIssue: ({ title }) => {
+        created.push(title);
+        return 200 + created.length;
+      },
+    });
+
+    assert.equal(result.sliceCount, 2);
+    assert.deepEqual(result.trackerRefs, ["github:201", "github:202"]);
+
+    const draft = readFileSync(
+      join(productHeroDir, result.draftRelativePath),
+      "utf8"
+    );
+    assert.doesNotMatch(draft, /## Vertical Slices/);
+    assert.doesNotMatch(draft, new RegExp(VERTICAL_SLICES_MARKER));
+    assert.match(draft, /tracker_refs:\n  - github:201\n  - github:202/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("rejects md-only configs", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-tracker-mdonly-"));
+    const { productHeroDir, config } = seedDraftSpec(repo);
+
+    assert.throws(
+      () =>
+        writeTrackerVerticalSlices({
+          productHeroDir,
+          config,
+          deliveryUnit: "login-sso",
+          slices: SAMPLE_SLICES,
+          approved: true,
+          createGitHubIssue: () => 1,
+        }),
+      /connected issue tracker/i
     );
 
     rmSync(repo, { recursive: true, force: true });
