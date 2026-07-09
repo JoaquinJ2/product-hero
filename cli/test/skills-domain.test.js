@@ -94,6 +94,27 @@ describe("domain discovery skills package", () => {
     assert.match(skill, /\/handoff/);
   });
 
+  it("grill-strategy documents persona stress test and read-only boundary", () => {
+    const skill = readSkill("shaping/grill-strategy/SKILL.md");
+    assert.match(skill, /Differentiation from `\/grill-with-docs`/);
+    assert.match(skill, /CEO.*ROI/i);
+    assert.match(skill, /Engineering.*technical debt/i);
+    assert.match(skill, /User.*frustration/i);
+    assert.match(skill, /Spec inputs for `\/to-spec`/);
+    assert.match(skill, /cli\/lib\/grill-strategy\.js/);
+    assert.match(skill, /buildStrategyFeedbackDocument/);
+    assert.match(skill, /buildStrategyStressTestPlan/);
+    assert.match(skill, /suggestNextSkill/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /Writes: none/i);
+    assert.match(skill, /Never writes:.*external tracker/s);
+    assert.match(skill, /Do \*\*not\*\* invoke `domain-modeling`/);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /{{vocabulary\.user_target}}/);
+    assert.match(skill, /\/decision-map/);
+    assert.match(skill, /\/to-spec/);
+  });
+
   it("to-tickets documents md-only embedding, migration path, and CLI helpers", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
     assert.match(skill, /## Vertical Slices/);
