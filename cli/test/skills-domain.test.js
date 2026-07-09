@@ -77,6 +77,20 @@ describe("domain discovery skills package", () => {
     assert.match(skill, /Never writes:.*root `CONTEXT\.md`/s);
   });
 
+  it("to-tickets documents md-only embedding, migration path, and CLI helpers", () => {
+    const skill = readSkill("main-flow/to-tickets/SKILL.md");
+    assert.match(skill, /## Vertical Slices/);
+    assert.match(skill, /vertical tracer bullet/i);
+    assert.match(skill, /Tracker migration path/i);
+    assert.match(skill, /tracker_refs/);
+    assert.match(skill, /cli\/lib\/to-tickets\.js/);
+    assert.match(skill, /writeEmbeddedVerticalSlices/);
+    assert.match(skill, /Requires an existing draft spec/i);
+    assert.match(skill, /Never.*separate local ticket files/i);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /\/handoff/);
+  });
+
   it("domain-modeling forbids writes to Matt paths", () => {
     const skill = readSkill("domain-modeling/SKILL.md");
     assert.match(skill, /Never write/i);

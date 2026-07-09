@@ -474,6 +474,8 @@ module.exports = {
   UNASSIGNED_BUCKET,
   NEXT_SKILL_SUGGESTION,
   toSlug,
+  getSpecFolders,
+  listMarkdownFilesRecursive,
   resolveParentUnit,
   resolveDraftSpecPath,
   resolveLiveSpecPath,
