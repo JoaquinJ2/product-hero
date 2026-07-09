@@ -30,6 +30,8 @@ RUN requested skill.
 
 **Exceptions:** `/bootstrap` and `/setup-product` skip the context completeness check (they exist to fill gaps). `/ask-hero` may redirect without running the full gate on behalf of the user.
 
+**CLI check:** `npx product-hero gate` runs the same precondition logic and prints the redirect target on failure.
+
 ## v1 main pipeline (PRD §6.2)
 
 ```

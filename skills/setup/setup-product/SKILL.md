@@ -13,27 +13,35 @@ The user may chat in any language. All persisted content in `context/*.md` and `
 
 ## Config first
 
-Read `.product-hero/product-hero.config.json`. Use `{{vocabulary.user_target}}`, `{{core_entities.parent_unit}}`, and related keys in questions and outputs.
+Read `.product-hero/product-hero.config.json`. Use `{{vocabulary.user_target}}`, `{{core_entities.parent_unit}}`, `{{core_entities.delivery_unit}}`, and related keys in questions and outputs — never hardcode "PRD" or "Feature".
 
 ## Preconditions
 
-Requires valid `product-hero.config.json` (from `/bootstrap`). Skips context completeness gate — this skill fills the gap. See `skills/context-map.md`.
+Requires bootstrapped `product-hero.config.json` (`domain` not `unset`). Skips context completeness gate — this skill fills the gap. See `skills/context-map.md`.
+
+Verify bootstrap ran: `npx product-hero gate` should redirect to `/setup-product`, not `/bootstrap`.
 
 ## Process
 
-1. Read config and list which `context/*.md` files are missing, empty, or contain `TODO`.
-2. Interview sequentially on five pillars (one file each):
-   - **Finance** → `context/business-model.md`
-   - **Archetypes** → `context/user-personas.md`
-   - **Principles** → `context/product-principles.md`
-   - **OKRs** → `context/current-okrs.md`
-   - **Product stack** → `context/product-stack.md`
-3. Replace `TODO` placeholders with concise English prose; remove placeholder markers.
-4. Cross-check terminology against `.product-hero/CONTEXT.md`; update glossary terms inline if resolved.
-5. Confirm all five files are complete before declaring setup done.
+1. Read config. Run `npx product-hero gate` to list incomplete context files (if any).
+2. Interview sequentially on five pillars (one file each). Use config vocabulary in prompts:
+   - **Finance** → `context/business-model.md` — revenue, pricing, metrics, unit economics
+   - **Archetypes** → `context/user-personas.md` — primary `{{vocabulary.user_target}}` personas
+   - **Principles** → `context/product-principles.md` — non-negotiable product principles
+   - **OKRs** → `context/current-okrs.md` — current objectives and key results
+   - **Product stack** → `context/product-stack.md` — surfaces, integrations, PM-relevant constraints
+3. Before writing each file, translate agreed answers to concise English prose. Remove all `TODO` placeholders.
+4. Cross-check terminology against `.product-hero/CONTEXT.md`; update glossary inline if new canonical terms were resolved.
+5. After all five files are written, run `npx product-hero gate` — it must exit 0 ("Preconditions met").
 6. Suggest next step: `/grill-with-docs` or `/ask-hero` for routing.
+
+## Implementation helpers
+
+- `cli/lib/setup-product.js` — `CONTEXT_PILLARS`, `auditContextPillars()`, `writeContextPillar()`
+- `cli/lib/context.js` — `isContextComplete()`, `findIncompleteContextFiles()`
+- `cli/lib/gate.js` — `runPreconditionGate()` (used by `npx product-hero gate`)
 
 ## Side effects
 
-- Writes: `context/*.md`, optionally `CONTEXT.md`
-- Reads: `product-hero.config.json`, existing `context/*.md`
+- Writes: `.product-hero/context/*.md`, optionally `.product-hero/CONTEXT.md`
+- Reads: `.product-hero/product-hero.config.json`, existing `.product-hero/context/*.md`

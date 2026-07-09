@@ -22,15 +22,30 @@ Skip the standard context gate (see `skills/context-map.md`). Requires `npx prod
 ## Process
 
 1. Confirm `.product-hero/` scaffold exists; if not, tell user to run `npx product-hero init`.
-2. **Matt detection (PRD §12.3):** If `docs/agents/issue-tracker.md` exists, offer to import issue tracker provider/workspace into config. Do not modify `docs/agents/`.
-3. Ask three questions: business model (`business_type`), delivery unit label (`core_entities.delivery_unit`), grouping criterion (`core_entities.parent_unit`).
-4. Set `strategic_decision` label (PDR term) and `vocabulary` (`spec_document_name`, `user_target`) from answers.
-5. Write `product-hero.config.json` with `issue_tracker.provider: "none"` unless user imports from Matt.
-6. Ensure `folder_mapping` paths match scaffold (`context/`, `specs/draft/`, etc.).
-7. Update `.product-hero/CONTEXT.md` with resolved canonical terms in English.
+2. **Matt detection (PRD §12.3):** Run `npx product-hero matt-info` (read-only). If `detected` is true, offer to import `provider` and `workspaceId` into `issue_tracker` in config. Do **not** modify `docs/agents/`, root `CONTEXT.md`, or `.scratch/`.
+   - If root `CONTEXT.md` exists (`engineeringGlossaryDetected`), inform: "Engineering glossary detected — will read, not write."
+3. Ask three questions (translate chat to English before persisting):
+   - Business model → `business_type` (`agency`, `saas`, `consulting`, `physical`, `other`)
+   - Delivery unit label → `core_entities.delivery_unit` (e.g. page, feature, deliverable)
+   - Grouping criterion → `core_entities.parent_unit` (e.g. client, initiative, contract)
+4. Ask for `domain` (product or company domain string) if still `unset`.
+5. Build config using polymorphic defaults — vocabulary and `prioritization_framework` derive from `business_type`; never hardcode "PRD" or "Feature".
+6. Write artifacts only under `.product-hero/`:
+   - `product-hero.config.json` with `issue_tracker.provider: "none"` unless user accepts Matt import
+   - Update `.product-hero/CONTEXT.md` glossary with resolved canonical terms in English
+7. Run `npx product-hero validate` and fix any schema errors before continuing.
 8. Redirect to `/setup-product` to fill the five context pillars.
+
+## Implementation helpers
+
+When scripting or automating bootstrap, use the package library (do not duplicate logic):
+
+- `cli/lib/bootstrap.js` — `buildBootstrapConfig()`, `updateContextGlossary()`, `writeBootstrapArtifacts()`
+- `cli/lib/matt-import.js` — `readMattIssueTracker()` (read-only Matt detection)
+- `cli/lib/interpolate.js` — `interpolate()` for `{{vocabulary.*}}` templates after config is saved
 
 ## Side effects
 
-- Writes: `product-hero.config.json`, `.product-hero/CONTEXT.md`
-- Reads: repo root, `docs/agents/issue-tracker.md` (optional)
+- Writes: `.product-hero/product-hero.config.json`, `.product-hero/CONTEXT.md`
+- Reads: repo root, `docs/agents/issue-tracker.md` (optional, read-only)
+- Never writes: `docs/agents/`, root `CONTEXT.md`, `.scratch/`

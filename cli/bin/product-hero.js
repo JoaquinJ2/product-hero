@@ -5,6 +5,8 @@ const { join, resolve } = require("path");
 const { initLocal, initExternal } = require("../lib/init");
 const { trackProject } = require("../lib/track");
 const { validateConfigFile } = require("../lib/validate-config");
+const { runPreconditionGate } = require("../lib/gate");
+const { readMattIssueTracker } = require("../lib/matt-import");
 
 const pkg = JSON.parse(
   readFileSync(join(__dirname, "../../package.json"), "utf8")
@@ -27,6 +29,8 @@ Commands:
   init       Initialize .product-hero/ project state
   track      Make .product-hero/ committable (tracked storage mode)
   validate   Validate product-hero.config.json against the schema
+  gate       Check v1 skill preconditions (config + context completeness)
+  matt-info  Read Matt (AI Hero) tracker metadata without modifying Matt paths
 
 Options:
   --external   Store project state outside the repo (init only)
@@ -62,6 +66,31 @@ function runValidate() {
   process.exit(0);
 }
 
+function runGate() {
+  const cwd = process.cwd();
+  const result = runPreconditionGate(cwd);
+
+  if (!result.pass) {
+    console.error(result.message);
+    if (result.redirect) {
+      console.error(`Redirect: ${result.redirect}`);
+    }
+    if (result.incompleteContext?.length) {
+      console.error(`Incomplete context files: ${result.incompleteContext.join(", ")}`);
+    }
+    process.exit(1);
+  }
+
+  console.log(result.message);
+  process.exit(0);
+}
+
+function runMattInfo() {
+  const info = readMattIssueTracker(process.cwd());
+  console.log(JSON.stringify(info, null, 2));
+  process.exit(0);
+}
+
 if (args.includes("--version") || args.includes("-V")) {
   console.log(pkg.version);
   process.exit(0);
@@ -91,6 +120,14 @@ try {
 
   if (command === "validate") {
     runValidate();
+  }
+
+  if (command === "gate") {
+    runGate();
+  }
+
+  if (command === "matt-info") {
+    runMattInfo();
   }
 } catch (err) {
   console.error(`Error: ${err.message}`);
