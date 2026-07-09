@@ -269,4 +269,35 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/to-gtm`/);
     assert.match(contextMap, /PDR/);
   });
+
+  it("to-gtm documents GTM materials, live spec requirement, and CLI helpers", () => {
+    const skill = readSkill("upkeep/to-gtm/SKILL.md");
+    assert.match(skill, /live spec/i);
+    assert.match(skill, /Public changelog/i);
+    assert.match(skill, /Sales brief/i);
+    assert.match(skill, /Marketing copy/i);
+    assert.match(skill, /cli\/lib\/to-gtm\.js/);
+    assert.match(skill, /loadGtmContext/);
+    assert.match(skill, /buildGtmMaterialsDocument/);
+    assert.match(skill, /buildExternalPublishHitlPlan/);
+    assert.match(skill, /assertLiveSpecReady/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /\/ship-spec/);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /Writes: none/i);
+    assert.match(skill, /Never writes:.*external/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /{{vocabulary\.user_target}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /\/handoff/);
+  });
+
+  it("documents to-gtm in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/to-gtm`/);
+    assert.match(contextMap, /GTM materials/i);
+    assert.match(contextMap, /`\/handoff`/);
+  });
 });
