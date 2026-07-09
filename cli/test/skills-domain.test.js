@@ -300,4 +300,52 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /GTM materials/i);
     assert.match(contextMap, /`\/handoff`/);
   });
+
+  it("backlog-health documents linter checks and read-only boundary", () => {
+    const skill = readSkill("upkeep/backlog-health/SKILL.md");
+    assert.match(skill, /duplicate/i);
+    assert.match(skill, /orphan/i);
+    assert.match(skill, /spec ↔ tracker drift/i);
+    assert.match(skill, /_unassigned/);
+    assert.match(skill, /48h/i);
+    assert.match(skill, /cli\/lib\/backlog-health\.js/);
+    assert.match(skill, /cli\/lib\/reconciliation\.js/);
+    assert.match(skill, /runBacklogHealth/);
+    assert.match(skill, /Canvas/i);
+    assert.match(skill, /priority_authority/i);
+    assert.match(skill, /status_authority/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /Writes: none/i);
+    assert.match(skill, /Never writes:.*external tracker/s);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /\/sync/);
+  });
+
+  it("sync documents drift table and Canvas preference", () => {
+    const skill = readSkill("upkeep/sync/SKILL.md");
+    assert.match(skill, /drift table/i);
+    assert.match(skill, /three layers/i);
+    assert.match(skill, /cli\/lib\/sync\.js/);
+    assert.match(skill, /cli\/lib\/reconciliation\.js/);
+    assert.match(skill, /runSync/);
+    assert.match(skill, /buildDriftTableRows/);
+    assert.match(skill, /Canvas/i);
+    assert.match(skill, /sync_mode/i);
+    assert.match(skill, /priority_authority/i);
+    assert.match(skill, /status_authority/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /Writes: none/i);
+    assert.match(skill, /Never mutate/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /\/prioritize/);
+  });
+
+  it("documents backlog-health and sync in context-map", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/backlog-health`/);
+    assert.match(contextMap, /`\/sync`/);
+    assert.match(contextMap, /read-only/i);
+  });
 });

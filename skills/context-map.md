@@ -69,6 +69,8 @@ npx product-hero init
 | `/review-spec` | draft/live spec, tracker (read-only), codebase | — | same gate redirects; blocks `/ship-spec` on fail |
 | `/ship-spec` | draft spec, review summary, config, roadmap | live spec, PDR, `roadmap.md` | → `/to-gtm` after success; blocks on unassigned parent or failed review |
 | `/to-gtm` | live spec, PDR, config | GTM materials (chat) | → `/handoff`; HITL for external publish |
+| `/backlog-health` | roadmap, specs, tracker (read-only) | health report (chat/Canvas) | → `/sync` when issues found |
+| `/sync` | roadmap, specs, tracker (read-only) | drift table (chat/Canvas) | → `/prioritize` when drift detected |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)
