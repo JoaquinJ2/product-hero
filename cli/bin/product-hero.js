@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 
 const { readFileSync } = require("fs");
-const { join } = require("path");
-const { initLocal } = require("../lib/init");
+const { join, resolve } = require("path");
+const { initLocal, initExternal } = require("../lib/init");
+const { trackProject } = require("../lib/track");
+const { validateConfigFile } = require("../lib/validate-config");
 
 const pkg = JSON.parse(
   readFileSync(join(__dirname, "../../package.json"), "utf8")
@@ -22,11 +24,42 @@ Usage:
   product-hero [command] [options]
 
 Commands:
-  init    Initialize .product-hero/ project state (local mode, default)
+  init       Initialize .product-hero/ project state
+  track      Make .product-hero/ committable (tracked storage mode)
+  validate   Validate product-hero.config.json against the schema
 
 Options:
-  -h, --help       Show this help message
-  -V, --version    Show version number`);
+  --external   Store project state outside the repo (init only)
+  -h, --help   Show this help message
+  -V, --version Show version number
+
+Storage modes:
+  local (default)   product-hero init
+                    State in .product-hero/; excluded via .git/info/exclude
+
+  tracked           product-hero track
+                    State in .product-hero/; committable by the team
+                    (.env and telemetry/ should stay in .gitignore)
+
+  external          product-hero init --external
+                    State in ~/.product-hero/workspaces/<hash>/
+                    Symlink .product-hero in repo; excluded from git`);
+}
+
+function runValidate() {
+  const pathArg = args[1];
+  const configPath = resolve(pathArg || ".product-hero/product-hero.config.json");
+  const result = validateConfigFile(configPath);
+
+  if (!result.valid) {
+    for (const error of result.errors) {
+      console.error(error);
+    }
+    process.exit(1);
+  }
+
+  console.log("Config is valid.");
+  process.exit(0);
 }
 
 if (args.includes("--version") || args.includes("-V")) {
@@ -41,14 +74,27 @@ if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
 
 const command = args[0];
 
-if (command === "init") {
-  try {
-    initLocal();
+try {
+  if (command === "init") {
+    if (args.includes("--external")) {
+      initExternal();
+    } else {
+      initLocal();
+    }
     process.exit(0);
-  } catch (err) {
-    console.error(`Error: ${err.message}`);
-    process.exit(1);
   }
+
+  if (command === "track") {
+    trackProject();
+    process.exit(0);
+  }
+
+  if (command === "validate") {
+    runValidate();
+  }
+} catch (err) {
+  console.error(`Error: ${err.message}`);
+  process.exit(1);
 }
 
 console.error(`Unknown argument: ${command}`);

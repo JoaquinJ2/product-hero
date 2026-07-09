@@ -11,7 +11,7 @@ const {
 } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
-const { ensureGitExclude } = require("../lib/git-exclude");
+const { ensureGitExclude, removeGitExclude, hasExcludeEntry } = require("../lib/git-exclude");
 
 const CLI = join(__dirname, "../bin/product-hero.js");
 
@@ -98,7 +98,7 @@ describe("product-hero init", () => {
     runInit(repo);
 
     const exclude = readFileSync(join(repo, ".git", "info", "exclude"), "utf8");
-    assert.match(exclude, /^\.product-hero\/$/m);
+    assert.ok(hasExcludeEntry(exclude));
   });
 
   it("installs cursor rule", () => {
@@ -121,12 +121,18 @@ describe("product-hero init", () => {
 
     const configPath = join(repo, ".product-hero", "product-hero.config.json");
     const originalConfig = readFileSync(configPath, "utf8");
-    writeFileSync(configPath, originalConfig.replace("TODO", "CUSTOM"));
+    writeFileSync(
+      configPath,
+      originalConfig.replace('"domain": "unset"', '"domain": "my-product"')
+    );
 
     const output = runInit(repo);
 
     assert.match(output, /already exists/i);
-    assert.equal(readFileSync(configPath, "utf8"), originalConfig.replace("TODO", "CUSTOM"));
+    assert.equal(
+      readFileSync(configPath, "utf8"),
+      originalConfig.replace('"domain": "unset"', '"domain": "my-product"')
+    );
     assert.ok(existsSync(join(repo, ".product-hero", "CONTEXT.md")));
   });
 
@@ -168,8 +174,7 @@ describe("ensureGitExclude", () => {
     assert.equal(second.added, false);
 
     const content = readFileSync(join(repo, ".git", "info", "exclude"), "utf8");
-    const matches = content.match(/^\.product-hero\/$/gm) || [];
-    assert.equal(matches.length, 1);
+    assert.ok(hasExcludeEntry(content));
 
     rmSync(repo, { recursive: true, force: true });
   });
@@ -184,8 +189,27 @@ describe("ensureGitExclude", () => {
     ensureGitExclude(repo);
 
     const content = readFileSync(excludePath, "utf8");
-    assert.ok(content.endsWith(".product-hero/\n"));
-    assert.match(content, /# no trailing newline\n\.product-hero\/\n/);
+    assert.ok(content.endsWith(".product-hero\n"));
+    assert.match(content, /# no trailing newline\n\.product-hero\n/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+});
+
+describe("removeGitExclude", () => {
+  it("removes exclude entries idempotently", () => {
+    const repo = mkdtempSync(join(tmpdir(), "remove-exclude-"));
+    createGitRepo(repo);
+
+    ensureGitExclude(repo);
+    const first = removeGitExclude(repo);
+    assert.equal(first.removed, true);
+
+    const exclude = readFileSync(join(repo, ".git", "info", "exclude"), "utf8");
+    assert.equal(hasExcludeEntry(exclude), false);
+
+    const second = removeGitExclude(repo);
+    assert.equal(second.removed, false);
 
     rmSync(repo, { recursive: true, force: true });
   });

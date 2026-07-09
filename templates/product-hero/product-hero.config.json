@@ -1,10 +1,10 @@
 {
-  "business_type": "TODO",
-  "domain": "TODO",
+  "business_type": "other",
+  "domain": "unset",
   "core_entities": {
-    "parent_unit": "TODO",
-    "delivery_unit": "TODO",
-    "strategic_decision": "TODO"
+    "parent_unit": "initiative",
+    "delivery_unit": "delivery unit",
+    "strategic_decision": "product decision record"
   },
   "folder_mapping": {
     "context": "context",
@@ -14,15 +14,15 @@
     "maps": "maps"
   },
   "vocabulary": {
-    "spec_document_name": "TODO",
-    "user_target": "TODO"
+    "spec_document_name": "spec",
+    "user_target": "user"
   },
   "issue_tracker": {
     "provider": "none",
     "sync_mode": "md-only",
     "priority_authority": "md",
     "status_authority": "tracker",
-    "workspace_id": "TODO"
+    "workspace_id": "local"
   },
   "client_tiers": {
     "tier_1_vip": [],

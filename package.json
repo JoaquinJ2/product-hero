@@ -7,10 +7,14 @@
   },
   "files": [
     "cli/",
+    "schemas/",
     "skills/",
     "rules/",
     "templates/"
   ],
+  "dependencies": {
+    "ajv": "^8.17.1"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/JoaquinJ2/product-hero"

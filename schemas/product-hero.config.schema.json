@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ProductHeroConfig",
+  "type": "object",
+  "properties": {
+    "business_type": {
+      "type": "string",
+      "enum": ["agency", "saas", "consulting", "physical", "other"]
+    },
+    "domain": { "type": "string" },
+    "core_entities": {
+      "type": "object",
+      "properties": {
+        "parent_unit": { "type": "string" },
+        "delivery_unit": { "type": "string" },
+        "strategic_decision": { "type": "string" }
+      },
+      "required": ["parent_unit", "delivery_unit", "strategic_decision"]
+    },
+    "folder_mapping": {
+      "type": "object",
+      "properties": {
+        "context": { "type": "string", "default": "context" },
+        "delivery_specs_draft": { "type": "string", "default": "specs/draft" },
+        "delivery_specs_live": { "type": "string", "default": "specs/live" },
+        "decisions": { "type": "string", "default": "decisions" },
+        "maps": { "type": "string", "default": "maps" }
+      },
+      "required": ["context", "delivery_specs_draft", "delivery_specs_live", "decisions", "maps"]
+    },
+    "vocabulary": {
+      "type": "object",
+      "properties": {
+        "spec_document_name": { "type": "string" },
+        "user_target": { "type": "string" }
+      },
+      "required": ["spec_document_name", "user_target"]
+    },
+    "issue_tracker": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["none", "jira", "linear", "github"]
+        },
+        "sync_mode": {
+          "type": "string",
+          "enum": ["md-only", "hybrid", "tracker-execution"],
+          "default": "md-only"
+        },
+        "priority_authority": {
+          "type": "string",
+          "enum": ["md", "tracker"],
+          "default": "md"
+        },
+        "status_authority": {
+          "type": "string",
+          "enum": ["md", "tracker"],
+          "default": "tracker"
+        },
+        "workspace_id": { "type": "string" }
+      },
+      "required": ["provider", "workspace_id"]
+    },
+    "client_tiers": {
+      "type": "object",
+      "properties": {
+        "tier_1_vip": { "type": "array", "items": { "type": "string" } },
+        "alert_threshold_mrr": { "type": "number" }
+      },
+      "required": ["tier_1_vip", "alert_threshold_mrr"]
+    },
+    "prioritization_framework": {
+      "type": "string",
+      "enum": ["rice", "moscow", "cost-benefit"],
+      "description": "Auto-selected by business_type when omitted: saas→rice, agency→moscow"
+    }
+  },
+  "required": [
+    "business_type",
+    "domain",
+    "core_entities",
+    "folder_mapping",
+    "vocabulary",
+    "issue_tracker",
+    "client_tiers"
+  ]
+}
