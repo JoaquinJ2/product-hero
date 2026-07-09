@@ -348,4 +348,31 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/sync`/);
     assert.match(contextMap, /read-only/i);
   });
+
+  it("capture-feedback documents conversational intake, routing, and CLI helpers", () => {
+    const skill = readSkill("upkeep/capture-feedback/SKILL.md");
+    assert.match(skill, /conversational/i);
+    assert.match(skill, /No pre-existing spec/i);
+    assert.match(skill, /synthesis/i);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /stripImplementationInternals/);
+    assert.match(skill, /buildTrackerBugHitlPlan/);
+    assert.match(skill, /buildSynthesisInputNotes/);
+    assert.match(skill, /cli\/lib\/capture-feedback\.js/);
+    assert.match(skill, /runCaptureFeedback/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /PRD §12\.2/);
+    assert.match(skill, /Never.*file paths/i);
+    assert.match(skill, /\/handoff/);
+  });
+
+  it("documents capture-feedback in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/capture-feedback`/);
+    assert.match(contextMap, /synthesis notes/i);
+    assert.match(contextMap, /no spec required/i);
+    assert.match(contextMap, /`\/handoff`/);
+  });
 });

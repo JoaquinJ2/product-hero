@@ -71,6 +71,7 @@ npx product-hero init
 | `/to-gtm` | live spec, PDR, config | GTM materials (chat) | → `/handoff`; HITL for external publish |
 | `/backlog-health` | roadmap, specs, tracker (read-only) | health report (chat/Canvas) | → `/sync` when issues found |
 | `/sync` | roadmap, specs, tracker (read-only) | drift table (chat/Canvas) | → `/prioritize` when drift detected |
+| `/capture-feedback` | config, `context/`, codebase, optional specs | synthesis notes and/or tracker bugs (HITL) | → `/handoff`; no spec required |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)
