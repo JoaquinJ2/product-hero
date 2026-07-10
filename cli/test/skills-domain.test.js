@@ -48,6 +48,7 @@ describe("domain discovery skills package", () => {
     for (const skillPath of [
       "main-flow/to-spec/SKILL.md",
       "shaping/decision-map/SKILL.md",
+      "upkeep/synthesis/SKILL.md",
     ]) {
       const skill = readSkill(skillPath);
       assert.match(
@@ -386,6 +387,32 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /synthesis notes/i);
     assert.match(contextMap, /no spec required/i);
     assert.match(contextMap, /`\/handoff`/);
+  });
+
+  it("synthesis documents unstructured clustering, persona updates, and CLI helpers", () => {
+    const skill = readSkill("upkeep/synthesis/SKILL.md");
+    assert.match(skill, /unstructured/i);
+    assert.match(skill, /capture-feedback/i);
+    assert.match(skill, /cli\/lib\/synthesis\.js/);
+    assert.match(skill, /parseSynthesisInput/);
+    assert.match(skill, /clusterOpportunities/);
+    assert.match(skill, /writeUserPersonaUpdates/);
+    assert.match(skill, /domain-modeling/i);
+    assert.match(skill, /source: synthesis-/);
+    assert.match(skill, /\/prioritize/);
+    assert.match(skill, /\/to-spec/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /Never writes:.*roadmap\.md/);
+    assert.match(skill, /Never writes:.*Matt paths/);
+  });
+
+  it("documents synthesis in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/synthesis`/);
+    assert.match(contextMap, /grouped opportunities/i);
+    assert.match(contextMap, /`\/prioritize`/);
   });
 
   it("to-tickets documents Jira tracker integration helpers", () => {

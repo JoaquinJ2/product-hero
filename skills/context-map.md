@@ -73,6 +73,7 @@ npx product-hero init
 | `/backlog-health` | roadmap, specs, tracker (read-only) | health report (chat/Canvas) | → `/sync` when issues found |
 | `/sync` | roadmap, specs, tracker (read-only) | drift table (chat/Canvas) | → `/prioritize` when drift detected |
 | `/capture-feedback` | config, `context/`, codebase, optional specs | synthesis notes and/or tracker bugs (HITL) | → `/handoff`; no spec required |
+| `/synthesis` | unstructured input, `context/user-personas.md`, config | grouped opportunities (chat/Canvas); may update personas | → `/prioritize` or `/to-spec`; invokes domain-modeling when terms shift |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)

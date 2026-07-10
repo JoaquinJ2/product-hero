@@ -1,11 +1,11 @@
 ---
 name: domain-modeling
-description: Build and sharpen the PM domain glossary in .product-hero/CONTEXT.md. Model-invoked by grill-with-docs, to-spec, and decision-map when vocabulary needs sharpening.
+description: Build and sharpen the PM domain glossary in .product-hero/CONTEXT.md. Model-invoked by grill-with-docs, to-spec, decision-map, and synthesis when vocabulary needs sharpening.
 ---
 
 # Domain Modeling (model-invoked)
 
-**Not a slash command.** Invoked inline by `/grill-with-docs`, `/to-spec`, `/decision-map`, and future shaping skills when vocabulary needs sharpening.
+**Not a slash command.** Invoked inline by `/grill-with-docs`, `/to-spec`, `/decision-map`, `/synthesis`, and future shaping skills when vocabulary needs sharpening.
 
 Read this skill when another skill says "invoke domain-modeling" or when the user is resolving fuzzy product language.
 

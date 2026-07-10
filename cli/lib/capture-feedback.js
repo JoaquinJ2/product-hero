@@ -24,6 +24,7 @@ const NEXT_SKILL_AFTER_CAPTURE = "/handoff";
  *   kind?: "bug" | "opportunity" | "ux" | "question",
  *   route?: typeof ROUTE_SYNTHESIS | typeof ROUTE_TRACKER_BUG,
  *   domainTerms?: string[],
+ *   personaArchetypes?: string[],
  *   internalNotes?: string
  * }} FeedbackItem
  */
@@ -214,6 +215,11 @@ function buildSynthesisInputNotes(config, items, options = {}) {
         ? `**Signals:** ${stripImplementationInternals(item.additionalContext)}`
         : "",
       domainTerms ? `**Domain terms:**\n${domainTerms}` : "",
+      (item.personaArchetypes || []).length > 0
+        ? `**Persona archetypes:**\n${(item.personaArchetypes || [])
+            .map((archetype) => `- ${archetype}`)
+            .join("\n")}`
+        : "",
     ]
       .filter(Boolean)
       .join("\n");
