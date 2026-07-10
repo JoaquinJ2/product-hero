@@ -509,6 +509,37 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/triage`/);
   });
 
+  it("self-upgrade documents telemetry analysis, backups, HITL patches, and CLI helpers", () => {
+    const skill = readSkill("upkeep/self-upgrade/SKILL.md");
+    assert.match(skill, /usage-metrics\.json/);
+    assert.match(skill, /evolution-backlog\.md/);
+    assert.match(skill, /telemetry\/backups/i);
+    assert.match(skill, /SKILL\.md/i);
+    assert.match(skill, /cli\/lib\/self-upgrade\.js/);
+    assert.match(skill, /loadSelfUpgradeTelemetry/);
+    assert.match(skill, /clusterFrictionPatterns/);
+    assert.match(skill, /writeSkillBackups/);
+    assert.match(skill, /buildSelfUpgradeHitlPlan/);
+    assert.match(skill, /recordSelfUpgradeMutations/);
+    assert.match(skill, /applyPromptPatches/);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /\/rollback/);
+    assert.match(skill, /Never writes:.*Matt paths/);
+    assert.match(skill, /Never writes:.*specs/);
+  });
+
+  it("documents self-upgrade in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/self-upgrade`/);
+    assert.match(contextMap, /telemetry\/backups/);
+    assert.match(contextMap, /`\/rollback`/);
+  });
+
   it("to-tickets documents Matt-style tracker setup via setup-tracker", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
     assert.match(skill, /docs\/agents\/issue-tracker\.md/);
