@@ -79,6 +79,7 @@ npx product-hero init
 | `/capture-feedback` | config, `context/`, codebase, optional specs | synthesis notes and/or tracker bugs (HITL) | → `/handoff`; no spec required |
 | `/synthesis` | unstructured input, `context/user-personas.md`, config | grouped opportunities (chat/Canvas); may update personas | → `/prioritize` or `/to-spec`; invokes domain-modeling when terms shift |
 | `/triage` | tracker inbox (read-only), live specs, roadmap, personas, business model | inbox classification (chat/Canvas); labels via HITL only | → `/sync`; never mutates tracker without `[Y]` |
+| `/escalate` | Slack channels (read-only), personas, business model, product stack | VIP churn escalation (chat/Canvas); Slack/tracker via HITL only | → `/triage` or `/handoff` |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)

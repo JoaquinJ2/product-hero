@@ -372,7 +372,7 @@ describe("session continuity skills package", () => {
     assert.match(skill, /buildTrackerBugHitlPlan/);
     assert.match(skill, /buildSynthesisInputNotes/);
     assert.match(skill, /cli\/lib\/capture-feedback\.js/);
-    assert.match(skill, /writeTrackerFeedbackBugs/);
+    assert.match(skill, /docs\/agents\/issue-tracker\.md/);
     assert.match(skill, /Preconditions/i);
     assert.match(skill, /{{core_entities\.delivery_unit}}/);
     assert.match(skill, /English persistence/i);
@@ -475,22 +475,45 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/sync`/);
   });
 
-  it("to-tickets documents Jira tracker integration helpers", () => {
-    const skill = readSkill("main-flow/to-tickets/SKILL.md");
-    assert.match(skill, /cli\/lib\/jira\.js/);
-    assert.match(skill, /docs\/agents\/jira-mcp\.md/);
-    assert.match(skill, /jira-setup/);
-    assert.match(skill, /buildJiraReadPlan/);
-    assert.match(skill, /buildJiraWriteHitlPlan/);
-    assert.match(skill, /Tracker connected \(Jira\)/);
+  it("escalate documents Slack MCP, VIP churn scoring, HITL, and CLI helpers", () => {
+    const skill = readSkill("upkeep/escalate/SKILL.md");
+    assert.match(skill, /Slack/i);
+    assert.match(skill, /slack-mcp\.md/);
+    assert.match(skill, /business-model/i);
+    assert.match(skill, /product-stack/i);
+    assert.match(skill, /VIP/i);
+    assert.match(skill, /churn/i);
+    assert.match(skill, /cli\/lib\/escalate\.js/);
+    assert.match(skill, /cli\/lib\/slack\.js/);
+    assert.match(skill, /buildSlackEscalationReadPlan/);
+    assert.match(skill, /buildEscalationHitlPlan/);
+    assert.match(skill, /recordEscalationMutations/);
+    assert.match(skill, /Canvas/i);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /\/triage/);
+    assert.match(skill, /\/handoff/);
+    assert.match(skill, /Never writes:.*Matt paths/);
+    assert.match(skill, /Never writes:.*external tracker/s);
+    assert.match(skill, /Never read or write `\.env`/i);
   });
 
-  it("to-tickets documents Linear tracker integration helpers", () => {
+  it("documents escalate in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/escalate`/);
+    assert.match(contextMap, /VIP churn escalation/i);
+    assert.match(contextMap, /`\/triage`/);
+  });
+
+  it("to-tickets documents Matt-style tracker setup via setup-tracker", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
-    assert.match(skill, /cli\/lib\/linear\.js/);
-    assert.match(skill, /docs\/agents\/linear-mcp\.md/);
-    assert.match(skill, /linear-setup/);
-    assert.match(skill, /buildLinearReadPlan/);
-    assert.match(skill, /Tracker connected \(Linear\)/);
+    assert.match(skill, /docs\/agents\/issue-tracker\.md/);
+    assert.match(skill, /\/setup-tracker/);
+    assert.match(skill, /applyTrackerRefsToSpec/);
+    assert.doesNotMatch(skill, /cli\/lib\/jira\.js/);
   });
 });
