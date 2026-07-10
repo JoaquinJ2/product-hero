@@ -540,6 +540,33 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/rollback`/);
   });
 
+  it("rollback documents backup listing, diff preview, HITL restore, and CLI helpers", () => {
+    const skill = readSkill("upkeep/rollback/SKILL.md");
+    assert.match(skill, /telemetry\/backups/i);
+    assert.match(skill, /self-upgrade/i);
+    assert.match(skill, /cli\/lib\/rollback\.js/);
+    assert.match(skill, /listAvailableBackups/);
+    assert.match(skill, /buildRestoreDiffPreview/);
+    assert.match(skill, /buildRollbackHitlPlan/);
+    assert.match(skill, /recordRollbackRestore/);
+    assert.match(skill, /manifest/i);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /Never writes:.*Matt paths/);
+    assert.match(skill, /Never restore/i);
+  });
+
+  it("documents rollback in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/rollback`/);
+    assert.match(contextMap, /restore via HITL/i);
+    assert.match(contextMap, /telemetry\/backups/);
+  });
+
   it("to-tickets documents Matt-style tracker setup via setup-tracker", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
     assert.match(skill, /docs\/agents\/issue-tracker\.md/);

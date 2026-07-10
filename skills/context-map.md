@@ -81,6 +81,7 @@ npx product-hero init
 | `/triage` | tracker inbox (read-only), live specs, roadmap, personas, business model | inbox classification (chat/Canvas); labels via HITL only | → `/sync`; never mutates tracker without `[Y]` |
 | `/escalate` | Slack channels (read-only), personas, business model, product stack | VIP churn escalation (chat/Canvas); Slack/tracker via HITL only | → `/triage` or `/handoff` |
 | `/self-upgrade` | `telemetry/usage-metrics.json`, `telemetry/evolution-backlog.md`, installed skills (read) | prompt patch proposals + diffs (chat); patches via HITL only | → `/rollback` if behavior degrades |
+| `/rollback` | `telemetry/backups/`, installed skills (read) | backup inventory + restore diff (chat); restore via HITL only | — |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)
@@ -112,8 +113,8 @@ Initialized by `product-hero init` and backfilled by `product-hero track` when m
 | `telemetry/session-state.json` | `/handoff` session snapshot | `/handoff` |
 | `telemetry/usage-metrics.json` | Structured skill usage rows for `/self-upgrade` | `/handoff`, precondition gate warnings |
 | `telemetry/evolution-backlog.md` | Append-only friction signals | gate warnings (`maybeRecordHighTokenGateWarning`) |
-| `telemetry/backups/` | Timestamped `SKILL.md` snapshots before `/self-upgrade` patches | `/self-upgrade` (on `[Y]`) |
+| `telemetry/backups/` | Timestamped `SKILL.md` snapshots before `/self-upgrade` patches | `/self-upgrade` (on `[Y]`); read by `/rollback` |
 
-**CLI helpers:** `cli/lib/telemetry.js` — `ensureTelemetryFiles()`, `appendUsageMetric()`, `appendEvolutionBacklogEntry()`, `recordHandoffUsageMetric()`, `maybeRecordHighTokenGateWarning()`, `validateUsageMetrics()`. `cli/lib/self-upgrade.js` — `loadSelfUpgradeTelemetry()`, `clusterFrictionPatterns()`, `writeSkillBackups()`, `recordSelfUpgradeMutations()`.
+**CLI helpers:** `cli/lib/telemetry.js` — `ensureTelemetryFiles()`, `appendUsageMetric()`, `appendEvolutionBacklogEntry()`, `recordHandoffUsageMetric()`, `maybeRecordHighTokenGateWarning()`, `validateUsageMetrics()`. `cli/lib/self-upgrade.js` — `loadSelfUpgradeTelemetry()`, `clusterFrictionPatterns()`, `writeSkillBackups()`, `recordSelfUpgradeMutations()`. `cli/lib/rollback.js` — `listAvailableBackups()`, `buildRestoreDiffPreview()`, `recordRollbackRestore()`.
 
 All telemetry writes stay under `.product-hero/telemetry/` only.
