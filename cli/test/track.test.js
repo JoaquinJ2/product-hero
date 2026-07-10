@@ -15,6 +15,7 @@ const { tmpdir } = require("node:os");
 const { getExternalWorkspaceDir } = require("../lib/workspace");
 const { hasExcludeEntry } = require("../lib/git-exclude");
 const { RECOMMENDED_GITIGNORE } = require("../lib/track");
+const { validateUsageMetrics } = require("../lib/telemetry");
 
 const CLI = join(__dirname, "../bin/product-hero.js");
 
@@ -170,6 +171,30 @@ describe("product-hero track", () => {
     }
 
     assert.equal(readFileSync(gitignorePath, "utf8"), original);
+  });
+
+  it("backfills telemetry files when upgrading to tracked mode", () => {
+    const repo = mkdtempSync(join(tempDir, "track-telemetry-"));
+    createGitRepo(repo);
+
+    runCli(["init"], repo);
+
+    const metricsPath = join(repo, ".product-hero", "telemetry", "usage-metrics.json");
+    const backlogPath = join(repo, ".product-hero", "telemetry", "evolution-backlog.md");
+    rmSync(metricsPath);
+    rmSync(backlogPath);
+
+    runCli(["track"], repo);
+
+    assert.ok(existsSync(metricsPath));
+    assert.ok(existsSync(backlogPath));
+    const validation = validateUsageMetrics(
+      JSON.parse(readFileSync(metricsPath, "utf8"))
+    );
+    assert.equal(validation.valid, true);
+    assert.match(readFileSync(backlogPath, "utf8"), /Evolution backlog/);
+
+    rmSync(repo, { recursive: true, force: true });
   });
 
   it("fails when .product-hero is not initialized", () => {

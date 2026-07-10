@@ -2,6 +2,9 @@ const { writeFileSync, readFileSync, existsSync, mkdirSync } = require("fs");
 const { join } = require("path");
 const { assertProductHeroWritePath } = require("./glossary");
 const { getConfigValue } = require("./interpolate");
+const {
+  recordHandoffUsageMetric,
+} = require("./telemetry");
 
 const SESSION_STATE_RELATIVE_PATH = "telemetry/session-state.json";
 const HIGH_TOKEN_MESSAGE_THRESHOLD = 30;
@@ -116,6 +119,11 @@ function writeSessionState(options) {
   const absolutePath = join(options.productHeroDir, sessionStatePath);
   mkdirSync(join(absolutePath, ".."), { recursive: true });
   writeFileSync(absolutePath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+
+  recordHandoffUsageMetric({
+    productHeroDir: options.productHeroDir,
+    sessionState: state,
+  });
 
   return {
     sessionStatePath,

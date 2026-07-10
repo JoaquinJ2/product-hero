@@ -14,6 +14,7 @@ const { tmpdir } = require("node:os");
 const { ensureGitExclude, removeGitExclude, hasExcludeEntry } = require("../lib/git-exclude");
 
 const CLI = join(__dirname, "../bin/product-hero.js");
+const { validateUsageMetrics } = require("../lib/telemetry");
 
 const REQUIRED_PATHS = [
   "product-hero.config.json",
@@ -29,7 +30,8 @@ const REQUIRED_PATHS = [
   "specs/live/.gitkeep",
   "decisions/.gitkeep",
   "maps/.gitkeep",
-  "telemetry/.gitkeep",
+  "telemetry/usage-metrics.json",
+  "telemetry/evolution-backlog.md",
 ];
 
 function runInit(cwd) {
@@ -76,6 +78,18 @@ describe("product-hero init", () => {
         `missing .product-hero/${rel}`
       );
     }
+
+    const metrics = JSON.parse(
+      readFileSync(join(repo, ".product-hero", "telemetry/usage-metrics.json"), "utf8")
+    );
+    const metricsValidation = validateUsageMetrics(metrics);
+    assert.equal(metricsValidation.valid, true, metricsValidation.errors.join("; "));
+
+    const backlog = readFileSync(
+      join(repo, ".product-hero", "telemetry/evolution-backlog.md"),
+      "utf8"
+    );
+    assert.match(backlog, /Entry schema/);
   });
 
   it("does not modify .gitignore", () => {

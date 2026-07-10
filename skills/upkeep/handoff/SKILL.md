@@ -51,17 +51,18 @@ Use `shouldWarnHighTokenWindow()` / `buildHighTokenWarning()` from the CLI helpe
 When scripting or automating handoff, use the package library (do not duplicate logic):
 
 - `cli/lib/handoff.js` — `resolveSessionStatePath()`, `buildSessionState()`, `writeSessionState()`, `readSessionState()`, `buildHandoffSummary()`, `shouldWarnHighTokenWindow()`, `buildHighTokenWarning()`
+- `cli/lib/telemetry.js` — `recordHandoffUsageMetric()`, `maybeRecordHighTokenGateWarning()`, `appendUsageMetric()`, `appendEvolutionBacklogEntry()`
 - `cli/lib/glossary.js` — `assertProductHeroWritePath()` before writing `telemetry/session-state.json`
 - `cli/lib/decision-map.js` — `buildHandoffSummary()` for open decision-map tickets
 
-`writeSessionState()` returns `{ sessionStatePath, summary, highTokenWarning, nextSkill: "/ask-hero" }`.
+`writeSessionState()` returns `{ sessionStatePath, summary, highTokenWarning, nextSkill: "/ask-hero" }` and appends a `/handoff` row to `telemetry/usage-metrics.json`.
 
 ## External systems
 
-Handoff writes **only** `telemetry/session-state.json` under `.product-hero/`. Never mutate Matt paths, specs, trackers, or any external system.
+Handoff writes **only** under `.product-hero/telemetry/` (`session-state.json`, `usage-metrics.json`). Never mutate Matt paths, specs, trackers, or any external system.
 
 ## Side effects
 
-- Writes: `telemetry/session-state.json`
+- Writes: `telemetry/session-state.json`, `telemetry/usage-metrics.json` (usage metric row)
 - Reads: session context, config, recent artifacts, optional decision maps
 - Never writes: `docs/agents/`, root `CONTEXT.md`, `.scratch/`, external tracker, specs, or maps (unless the user explicitly asks separately)

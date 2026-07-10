@@ -132,7 +132,7 @@ describe("writeSessionState", () => {
     assert.equal(written.active_units[0].spec_path, SAMPLE_HANDOFF.activeUnits[0].specPath);
   });
 
-  it("creates only telemetry/session-state.json under the product hero dir", () => {
+  it("creates telemetry files alongside session-state.json", () => {
     const productHeroDir = join(tempDir, "nested", ".product-hero");
     const result = writeSessionState({
       productHeroDir,
@@ -143,6 +143,7 @@ describe("writeSessionState", () => {
     const statePath = join(productHeroDir, SESSION_STATE_RELATIVE_PATH);
     assert.equal(existsSync(statePath), true);
     assert.equal(result.sessionStatePath, SESSION_STATE_RELATIVE_PATH);
+    assert.equal(existsSync(join(productHeroDir, "telemetry", "usage-metrics.json")), true);
     assert.equal(existsSync(join(productHeroDir, "specs")), false);
   });
 });

@@ -145,8 +145,12 @@ describe("session continuity skills package", () => {
   it("handoff documents session-state helpers and read-only external boundary", () => {
     const skill = readSkill("upkeep/handoff/SKILL.md");
     assert.match(skill, /telemetry\/session-state\.json/);
+    assert.match(skill, /telemetry\/usage-metrics\.json/);
     assert.match(skill, /cli\/lib\/handoff\.js/);
+    assert.match(skill, /cli\/lib\/telemetry\.js/);
     assert.match(skill, /writeSessionState/);
+    assert.match(skill, /recordHandoffUsageMetric/);
+    assert.match(skill, /maybeRecordHighTokenGateWarning/);
     assert.match(skill, /shouldWarnHighTokenWindow/);
     assert.match(skill, /30 messages/i);
     assert.match(skill, /High token window/i);
@@ -154,6 +158,14 @@ describe("session continuity skills package", () => {
     assert.match(skill, /Never mutate/i);
     assert.match(skill, /English persistence/i);
     assert.match(skill, /{{core_entities\.delivery_unit}}/);
+  });
+
+  it("documents telemetry reads and writes in context-map", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /telemetry\/usage-metrics\.json/);
+    assert.match(contextMap, /telemetry\/evolution-backlog\.md/);
+    assert.match(contextMap, /cli\/lib\/telemetry\.js/);
+    assert.match(contextMap, /maybeRecordHighTokenGateWarning/);
   });
 
   it("ask-hero documents v1 pipeline routing and global registry lookup", () => {

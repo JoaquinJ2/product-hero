@@ -23,6 +23,7 @@ END IF
 
 IF chat history > 30 messages THEN
     WARN → "⚠️ High token window. Consider /handoff."
+    RECORD friction → telemetry/evolution-backlog.md (via maybeRecordHighTokenGateWarning)
 END IF
 
 RUN requested skill.
@@ -63,7 +64,7 @@ npx product-hero init
 | `/decision-map` | `CONTEXT.md`, config | `maps/{slug}.md` | same gate redirects |
 | `/to-spec` | config, `context/`, `specs/live/`, codebase, Matt root `CONTEXT.md` | `specs/draft/`, `roadmap.md` | same gate redirects |
 | `/to-tickets` | draft spec, config, codebase | spec frontmatter, tracker (HITL) or `## Vertical Slices` | same gate redirects |
-| `/handoff` | current session | `telemetry/session-state.json` | — |
+| `/handoff` | current session | `telemetry/session-state.json`, `telemetry/usage-metrics.json` | — |
 | `/ask-hero` | config, `context/`, installed skills | — | routes to appropriate skill in pipeline |
 | `/prioritize` | roadmap, OKRs, business-model, tracker (read-only) | `roadmap.md` | same gate redirects |
 | `/review-spec` | draft/live spec, tracker (read-only), codebase | — | same gate redirects; blocks `/ship-spec` on fail |
@@ -93,3 +94,17 @@ All skills read `.product-hero/product-hero.config.json` first. Use `{{vocabular
 ## English persistence (PRD §5.4)
 
 Chat in any language; all persisted artifacts in English. See each `SKILL.md` and `.cursor/rules/product-hero.mdc`.
+
+## Telemetry (PRD §9.4, v2)
+
+Initialized by `product-hero init` and backfilled by `product-hero track` when missing:
+
+| File | Purpose | Writers |
+|---|---|---|
+| `telemetry/session-state.json` | `/handoff` session snapshot | `/handoff` |
+| `telemetry/usage-metrics.json` | Structured skill usage rows for `/self-upgrade` | `/handoff`, precondition gate warnings |
+| `telemetry/evolution-backlog.md` | Append-only friction signals | gate warnings (`maybeRecordHighTokenGateWarning`) |
+
+**CLI helpers:** `cli/lib/telemetry.js` — `ensureTelemetryFiles()`, `appendUsageMetric()`, `appendEvolutionBacklogEntry()`, `recordHandoffUsageMetric()`, `maybeRecordHighTokenGateWarning()`, `validateUsageMetrics()`.
+
+All telemetry writes stay under `.product-hero/telemetry/` only.
