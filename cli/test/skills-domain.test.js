@@ -415,6 +415,33 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/prioritize`/);
   });
 
+  it("prototype-flow documents Canvas wireframes, next-skill routing, and CLI helpers", () => {
+    const skill = readSkill("shaping/prototype-flow/SKILL.md");
+    assert.match(skill, /Canvas/i);
+    assert.match(skill, /\.canvas\.tsx/);
+    assert.match(skill, /cli\/lib\/prototype-flow\.js/);
+    assert.match(skill, /buildPrototypeFlowBrief/);
+    assert.match(skill, /shouldPreferCanvasForFlow/);
+    assert.match(skill, /buildCanvasVsChatGuidance/);
+    assert.match(skill, /suggestNextSkill/);
+    assert.match(skill, /\/to-spec/);
+    assert.match(skill, /\/grill-with-docs/);
+    assert.match(skill, /\/decision-map/);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /throwaway/i);
+    assert.match(skill, /Never writes:.*specs/);
+    assert.match(skill, /Never writes:.*Matt paths/);
+  });
+
+  it("documents prototype-flow in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/prototype-flow`/);
+    assert.match(contextMap, /Canvas wireframe/i);
+    assert.match(contextMap, /`\/to-spec`/);
+  });
+
   it("to-tickets documents Jira tracker integration helpers", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
     assert.match(skill, /cli\/lib\/jira\.js/);

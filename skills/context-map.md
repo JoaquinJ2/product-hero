@@ -40,6 +40,7 @@ vague idea
   → /grill-with-docs       (sharpen vocabulary)
   → /decision-map           (if multiple open questions)
   → /grill-strategy         (stakeholder stress test)
+  → /prototype-flow         (optional: Canvas wireframes before spec)
   → /to-spec                (spec in MD)
   → /to-tickets             (vertical slices → tracker or embedded)
   → /handoff                (compact session)
@@ -62,6 +63,7 @@ npx product-hero init
 | `/grill-with-docs` | `.product-hero/CONTEXT.md`, config, codebase | `CONTEXT.md` (via domain-modeling) | missing config → `/bootstrap`; incomplete context → `/setup-product` |
 | `/grill-strategy` | `context/`, config, roadmap | — | same gate redirects |
 | `/decision-map` | `CONTEXT.md`, config | `maps/{slug}.md` | same gate redirects |
+| `/prototype-flow` | config, `context/`, flow description | Canvas wireframe (throwaway `.canvas.tsx`) or chat outline | → `/to-spec`, `/grill-with-docs`, or `/decision-map` |
 | `/to-spec` | config, `context/`, `specs/live/`, codebase, Matt root `CONTEXT.md` | `specs/draft/`, `roadmap.md` | same gate redirects |
 | `/to-tickets` | draft spec, config, codebase | spec frontmatter, tracker (HITL) or `## Vertical Slices` | same gate redirects |
 | `/handoff` | current session | `telemetry/session-state.json`, `telemetry/usage-metrics.json` | — |
