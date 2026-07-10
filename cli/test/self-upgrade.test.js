@@ -12,6 +12,7 @@ const {
 const { join, dirname } = require("node:path");
 const { tmpdir } = require("node:os");
 const { buildBootstrapConfig } = require("../lib/bootstrap");
+const { assertSkillWritePath } = require("../lib/glossary");
 const {
   appendUsageMetric,
   appendEvolutionBacklogEntry,
@@ -26,7 +27,6 @@ const {
   loadSelfUpgradeTelemetry,
   clusterFrictionPatterns,
   resolveSkillRelativePath,
-  assertSkillWritePath,
   buildPromptImprovementProposals,
   buildPromptPatchDiff,
   buildSelfUpgradeSummaryMarkdown,
@@ -205,7 +205,7 @@ describe("resolveSkillRelativePath and assertSkillWritePath", () => {
       () => assertSkillWritePath("docs/agents/issue-tracker.md"),
       /Matt/
     );
-    assert.throws(() => assertSkillWritePath("../escape/SKILL.md"), /traversal/);
+    assert.throws(() => assertSkillWritePath("../escape/SKILL.md"), /Skill write guard/);
     assert.doesNotThrow(() => assertSkillWritePath("upkeep/handoff/SKILL.md"));
   });
 });

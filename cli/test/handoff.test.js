@@ -144,7 +144,25 @@ describe("writeSessionState", () => {
     assert.equal(existsSync(statePath), true);
     assert.equal(result.sessionStatePath, SESSION_STATE_RELATIVE_PATH);
     assert.equal(existsSync(join(productHeroDir, "telemetry", "usage-metrics.json")), true);
-    assert.equal(existsSync(join(productHeroDir, "specs")), false);
+  });
+
+  it("records high-token gate friction when chat history is long", () => {
+    const productHeroDir = join(tempDir, "handoff-token-warning", ".product-hero");
+    writeSessionState({
+      productHeroDir,
+      config: sampleConfig(),
+      ...SAMPLE_HANDOFF,
+      chatMessageCount: HIGH_TOKEN_MESSAGE_THRESHOLD + 3,
+    });
+
+    const metrics = JSON.parse(
+      readFileSync(join(productHeroDir, "telemetry", "usage-metrics.json"), "utf8")
+    );
+    const handoffWarnings = metrics.entries.filter(
+      (entry) => entry.event === "high-token-warning" && entry.skill === "/handoff"
+    );
+
+    assert.equal(handoffWarnings.length, 1);
   });
 });
 

@@ -101,6 +101,37 @@ function assertProductHeroWritePath(relativePath) {
 }
 
 /**
+ * @param {string} relativePath
+ */
+function assertSkillWritePath(relativePath) {
+  const normalized = relativePath.replace(/\\/g, "/");
+
+  if (normalized.includes("..")) {
+    throw new Error(
+      "Skill write guard: path traversal is not allowed for skill prompt writes."
+    );
+  }
+
+  for (const prefix of MATT_WRITE_FORBIDDEN_PREFIXES) {
+    if (normalized.startsWith(prefix) || normalized.includes(`/${prefix}`)) {
+      throw new Error(`Matt coexistence: refusing write to Matt path: ${relativePath}`);
+    }
+  }
+
+  if (normalized === "CONTEXT.md" || normalized.endsWith("/CONTEXT.md")) {
+    throw new Error(
+      "Skill write guard: refusing write to repo root CONTEXT.md (engineering glossary)."
+    );
+  }
+
+  if (!normalized.endsWith("/SKILL.md")) {
+    throw new Error(
+      `Skill write guard: only installed SKILL.md files may be patched. Refusing: ${relativePath}`
+    );
+  }
+}
+
+/**
  * @param {string} content
  * @param {{
  *   name: string,
@@ -138,5 +169,6 @@ module.exports = {
   hasGlossaryTerm,
   findGlossaryTermBlock,
   assertProductHeroWritePath,
+  assertSkillWritePath,
   upsertGlossaryTerm,
 };

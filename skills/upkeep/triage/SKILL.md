@@ -17,7 +17,7 @@ Read `.product-hero/product-hero.config.json` first:
 
 - `{{core_entities.delivery_unit}}`, `{{core_entities.parent_unit}}`
 - `{{vocabulary.user_target}}`, `{{vocabulary.spec_document_name}}`
-- `issue_tracker.provider`, `vip_context.tier_1_vip`
+- `issue_tracker.provider`, `client_tiers.tier_1_vip` (legacy: `vip_context.tier_1_vip`)
 
 Never hardcode static terms like "PRD" or "Feature". Use config vocabulary throughout.
 

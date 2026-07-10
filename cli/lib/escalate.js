@@ -4,6 +4,12 @@ const { getConfigValue, interpolate } = require("./interpolate");
 const { buildHitlConsentTable } = require("./hitl");
 const { buildCanvasRenderHint } = require("./reconciliation");
 const { isTrackerConnected, getIssueTrackerProvider } = require("./to-tickets");
+const { stripImplementationInternals } = require("./capture-feedback");
+const {
+  getTier1VipAccounts,
+  extractVipKeywords,
+  detectVipSignalsInText,
+} = require("./vip-context");
 const {
   SLACK_MCP_DOC_REL,
   buildSlackReadPlan,
@@ -109,32 +115,6 @@ function getEscalateVocabulary(config) {
 }
 
 /**
- * @param {Record<string, unknown>} config
- * @returns {string[]}
- */
-function getTier1VipAccounts(config) {
-  const clientTiers = config.client_tiers;
-  if (
-    clientTiers &&
-    typeof clientTiers === "object" &&
-    Array.isArray(clientTiers.tier_1_vip)
-  ) {
-    return clientTiers.tier_1_vip.filter((entry) => typeof entry === "string");
-  }
-
-  const vipContext = config.vip_context;
-  if (
-    vipContext &&
-    typeof vipContext === "object" &&
-    Array.isArray(vipContext.tier_1_vip)
-  ) {
-    return vipContext.tier_1_vip.filter((entry) => typeof entry === "string");
-  }
-
-  return [];
-}
-
-/**
  * @param {string | null} businessModelContent
  * @param {string | null} personasContent
  * @returns {string[]}
@@ -188,28 +168,6 @@ function extractProductStackKeywords(productStackContent, businessModelContent) 
         keywords.add(normalized);
       }
     }
-  }
-
-  return [...keywords];
-}
-
-/**
- * @param {string | null} personasContent
- * @param {string | null} businessModelContent
- * @returns {string[]}
- */
-function extractVipKeywords(personasContent, businessModelContent) {
-  const keywords = new Set(["vip", "enterprise", "strategic account"]);
-  const corpus = `${personasContent || ""}\n${businessModelContent || ""}`.toLowerCase();
-
-  if (/\benterprise\b/.test(corpus)) {
-    keywords.add("enterprise");
-  }
-  if (/\bvip\b/.test(corpus)) {
-    keywords.add("vip");
-  }
-  if (/\bstrategic\b/.test(corpus)) {
-    keywords.add("strategic");
   }
 
   return [...keywords];
@@ -306,23 +264,11 @@ function normalizeSlackMessages(rawMessages) {
  * @returns {string[]}
  */
 function detectVipSignalsForMessage(message, context) {
-  const haystack = `${message.text}\n${message.author}\n${message.channelName}`.toLowerCase();
-  /** @type {string[]} */
-  const signals = [];
-
-  for (const account of context.vipAccounts) {
-    if (haystack.includes(account.toLowerCase())) {
-      signals.push(`tier_1_vip:${account}`);
-    }
-  }
-
-  for (const keyword of context.vipKeywords) {
-    if (haystack.includes(keyword.toLowerCase())) {
-      signals.push(`keyword:${keyword}`);
-    }
-  }
-
-  return signals;
+  return detectVipSignalsInText(
+    `${message.text}\n${message.author}\n${message.channelName}`,
+    context,
+    { style: "escalate" }
+  );
 }
 
 /**
@@ -417,7 +363,9 @@ function scoreEscalationSignal(message, context) {
 function buildEscalationClassificationRows(messages, context) {
   return messages.map((message) => {
     const scored = scoreEscalationSignal(message, context);
-    const excerpt = message.text.replace(/\s+/g, " ").trim().slice(0, 160);
+    const excerpt = stripImplementationInternals(
+      message.text.replace(/\s+/g, " ").trim()
+    ).slice(0, 160);
 
     return {
       id: message.id,

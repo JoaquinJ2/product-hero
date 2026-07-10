@@ -355,7 +355,8 @@ function recordHandoffUsageMetric(options) {
 /**
  * @param {{
  *   productHeroDir: string,
- *   chatMessageCount: number
+ *   chatMessageCount: number,
+ *   sourceSkill?: string
  * }} options
  * @returns {{ recorded: boolean, warning: string | null }}
  */
@@ -366,6 +367,7 @@ function maybeRecordHighTokenGateWarning(options) {
   }
 
   const timestamp = new Date().toISOString();
+  const sourceSkill = options.sourceSkill || "/handoff";
 
   appendEvolutionBacklogEntry({
     productHeroDir: options.productHeroDir,
@@ -373,7 +375,7 @@ function maybeRecordHighTokenGateWarning(options) {
     entry: {
       slug: "high-token-window",
       signal: "gate-warning",
-      skill: "precondition-gate",
+      skill: sourceSkill,
       summary:
         "Chat history exceeded 30 messages; user was warned to run /handoff.",
       metadata: { chat_message_count: options.chatMessageCount },
@@ -384,7 +386,7 @@ function maybeRecordHighTokenGateWarning(options) {
     productHeroDir: options.productHeroDir,
     timestamp,
     entry: {
-      skill: "precondition-gate",
+      skill: sourceSkill,
       event: "high-token-warning",
       outcome: "warned",
       metadata: { chat_message_count: options.chatMessageCount },

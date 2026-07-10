@@ -326,6 +326,21 @@ describe("handoff telemetry integration", () => {
     const metrics = readUsageMetrics(productHeroDir);
     assert.equal(metrics.entries.length, 1);
     assert.equal(metrics.entries[0].event, "high-token-warning");
+    assert.equal(metrics.entries[0].skill, "/handoff");
+  });
+
+  it("records gate friction with an explicit source skill", () => {
+    const productHeroDir = join(tempDir, "gate-warning-source");
+    ensureTelemetryFiles(productHeroDir);
+
+    maybeRecordHighTokenGateWarning({
+      productHeroDir,
+      chatMessageCount: HIGH_TOKEN_MESSAGE_THRESHOLD + 1,
+      sourceSkill: "precondition-gate",
+    });
+
+    const metrics = readUsageMetrics(productHeroDir);
+    assert.equal(metrics.entries[0].skill, "precondition-gate");
   });
 
   it("does not record gate friction below the threshold", () => {

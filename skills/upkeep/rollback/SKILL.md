@@ -39,7 +39,7 @@ Restores apply to the **installed** skills directory (package `skills/` tree or 
 ## Implementation helpers
 
 - `cli/lib/rollback.js` — `deriveSkillName()`, `readBackupManifest()`, `listAvailableBackups()`, `summarizeBackup()`, `buildBackupListMarkdown()`, `readBackupSkillContent()`, `readCurrentSkillContent()`, `buildRestoreDiffPreview()`, `buildRollbackHitlPlan()`, `restoreSkillFromBackup()`, `recordRollbackRestore()`, `buildRollbackBrief()`, `runRollback()`
-- `cli/lib/self-upgrade.js` — `assertSkillWritePath()` (shared Matt/skill write guard)
+- `cli/lib/glossary.js` — `assertSkillWritePath()` (shared Matt/skill write guard)
 
 `runRollback()` without selection returns `{ backups, listing, requiresSelection: true }`. With `timestamp` + `skillRelativePath`, returns `{ diffPreview, hitlPlan, requiresSelection: false }`.
 

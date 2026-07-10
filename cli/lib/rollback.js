@@ -1,6 +1,5 @@
 const {
   readFileSync,
-  writeFileSync,
   existsSync,
   readdirSync,
   statSync,
@@ -9,10 +8,8 @@ const {
 const { join } = require("path");
 const { getConfigValue, interpolate } = require("./interpolate");
 const { buildHitlConsentTable } = require("./hitl");
-const {
-  TELEMETRY_BACKUPS_RELATIVE_PATH,
-  assertSkillWritePath,
-} = require("./self-upgrade");
+const { TELEMETRY_BACKUPS_RELATIVE_PATH } = require("./self-upgrade");
+const { assertSkillWritePath } = require("./glossary");
 
 /**
  * @typedef {{

@@ -4,6 +4,7 @@ const { assertProductHeroWritePath } = require("./glossary");
 const { getConfigValue } = require("./interpolate");
 const {
   recordHandoffUsageMetric,
+  maybeRecordHighTokenGateWarning,
 } = require("./telemetry");
 
 const SESSION_STATE_RELATIVE_PATH = "telemetry/session-state.json";
@@ -124,6 +125,14 @@ function writeSessionState(options) {
     productHeroDir: options.productHeroDir,
     sessionState: state,
   });
+
+  if (shouldWarnHighTokenWindow(state.chat_message_count)) {
+    maybeRecordHighTokenGateWarning({
+      productHeroDir: options.productHeroDir,
+      chatMessageCount: state.chat_message_count,
+      sourceSkill: "/handoff",
+    });
+  }
 
   return {
     sessionStatePath,

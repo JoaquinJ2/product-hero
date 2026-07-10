@@ -39,7 +39,8 @@ Patches apply to the **installed** skills directory (package `skills/` tree in t
 
 ## Implementation helpers
 
-- `cli/lib/self-upgrade.js` — `getSelfUpgradeVocabulary()`, `parseEvolutionBacklogEntries()`, `loadSelfUpgradeTelemetry()`, `clusterFrictionPatterns()`, `resolveSkillRelativePath()`, `assertSkillWritePath()`, `buildPromptImprovementProposals()`, `buildPromptPatchDiff()`, `buildSelfUpgradeSummaryMarkdown()`, `writeSkillBackups()`, `buildSelfUpgradeHitlPlan()`, `applyPromptPatches()`, `recordSelfUpgradeMutations()`, `buildSelfUpgradeBrief()`, `runSelfUpgrade()`
+- `cli/lib/glossary.js` — `assertSkillWritePath()` (shared Matt/skill write guard)
+- `cli/lib/self-upgrade.js` — `getSelfUpgradeVocabulary()`, `parseEvolutionBacklogEntries()`, `loadSelfUpgradeTelemetry()`, `clusterFrictionPatterns()`, `resolveSkillRelativePath()`, `buildPromptImprovementProposals()`, `buildPromptPatchDiff()`, `buildSelfUpgradeSummaryMarkdown()`, `writeSkillBackups()`, `buildSelfUpgradeHitlPlan()`, `applyPromptPatches()`, `recordSelfUpgradeMutations()`, `buildSelfUpgradeBrief()`, `runSelfUpgrade()` (re-exports `assertSkillWritePath` from glossary)
 - `cli/lib/telemetry.js` — `readUsageMetrics()`, `readEvolutionBacklog()`
 
 `runSelfUpgrade()` returns `{ telemetry, clusters, proposals, summary, hitlPlan, nextSkillOnDegradation: "/rollback", backupRequiredBeforeApply: true }`.

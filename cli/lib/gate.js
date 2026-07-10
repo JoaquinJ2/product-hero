@@ -4,21 +4,27 @@ const { PRODUCT_HERO_DIR } = require("./init");
 const { isBootstrapped } = require("./bootstrap");
 const { findIncompleteContextFiles } = require("./context");
 const { validateConfigFile } = require("./validate-config");
+const { maybeRecordHighTokenGateWarning } = require("./telemetry");
 
 /**
  * @typedef {{
  *   pass: boolean,
  *   redirect: string | null,
  *   message: string,
- *   incompleteContext?: string[]
+ *   incompleteContext?: string[],
+ *   highTokenWarning?: string | null,
+ *   telemetryRecorded?: boolean
  * }} GateResult
  */
 
 /**
  * @param {string} repoRoot
+ * @param {{
+ *   chatMessageCount?: number
+ * }} [options]
  * @returns {GateResult}
  */
-function runPreconditionGate(repoRoot) {
+function runPreconditionGate(repoRoot, options = {}) {
   const productHeroDir = join(repoRoot, PRODUCT_HERO_DIR);
   const configPath = join(productHeroDir, "product-hero.config.json");
 
@@ -58,11 +64,24 @@ function runPreconditionGate(repoRoot) {
     };
   }
 
-  return {
+  const gateResult = {
     pass: true,
     redirect: null,
     message: "Preconditions met.",
   };
+
+  if (typeof options.chatMessageCount === "number") {
+    const telemetry = maybeRecordHighTokenGateWarning({
+      productHeroDir,
+      chatMessageCount: options.chatMessageCount,
+      sourceSkill: "precondition-gate",
+    });
+
+    gateResult.highTokenWarning = telemetry.warning;
+    gateResult.telemetryRecorded = telemetry.recorded;
+  }
+
+  return gateResult;
 }
 
 module.exports = {

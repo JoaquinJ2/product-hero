@@ -8,7 +8,7 @@ const {
 const { join, dirname } = require("path");
 const { getConfigValue, interpolate } = require("./interpolate");
 const { buildHitlConsentTable } = require("./hitl");
-const { MATT_WRITE_FORBIDDEN_PREFIXES, assertProductHeroWritePath } = require("./glossary");
+const { assertProductHeroWritePath, assertSkillWritePath } = require("./glossary");
 const {
   readUsageMetrics,
   readEvolutionBacklog,
@@ -240,37 +240,6 @@ function resolveSkillRelativePath(skillRef, skillsRoot) {
   }
 
   return candidates[0] || null;
-}
-
-/**
- * @param {string} relativePath
- */
-function assertSkillWritePath(relativePath) {
-  const normalized = relativePath.replace(/\\/g, "/");
-
-  if (normalized.includes("..")) {
-    throw new Error(
-      "Self-upgrade: path traversal is not allowed for skill prompt writes."
-    );
-  }
-
-  for (const prefix of MATT_WRITE_FORBIDDEN_PREFIXES) {
-    if (normalized.startsWith(prefix) || normalized.includes(`/${prefix}`)) {
-      throw new Error(`Matt coexistence: refusing write to Matt path: ${relativePath}`);
-    }
-  }
-
-  if (normalized === "CONTEXT.md" || normalized.endsWith("/CONTEXT.md")) {
-    throw new Error(
-      "Self-upgrade: refusing write to repo root CONTEXT.md (engineering glossary)."
-    );
-  }
-
-  if (!normalized.endsWith("/SKILL.md")) {
-    throw new Error(
-      `Self-upgrade: only installed SKILL.md files may be patched. Refusing: ${relativePath}`
-    );
-  }
 }
 
 /**

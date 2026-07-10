@@ -1,7 +1,7 @@
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { execSync, spawnSync } = require("node:child_process");
-const { mkdtempSync, rmSync, writeFileSync } = require("node:fs");
+const { mkdtempSync, rmSync, writeFileSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 const { runPreconditionGate } = require("../lib/gate");
@@ -114,6 +114,37 @@ describe("runPreconditionGate", () => {
     const gate = runPreconditionGate(repo);
     assert.equal(gate.pass, true);
     assert.equal(gate.redirect, null);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("records high-token telemetry when chatMessageCount exceeds threshold", () => {
+    const repo = mkdtempSync(join(tempDir, "gate-token-warning-"));
+    createGitRepo(repo);
+    runInit(repo);
+
+    const productHeroDir = join(repo, ".product-hero");
+    writeBootstrapArtifacts({
+      productHeroDir,
+      answers: {
+        businessType: "saas",
+        deliveryUnit: "feature",
+        parentUnit: "initiative",
+        domain: "hero.app",
+      },
+    });
+    completeContext(productHeroDir);
+
+    const gate = runPreconditionGate(repo, { chatMessageCount: 42 });
+
+    assert.equal(gate.pass, true);
+    assert.match(gate.highTokenWarning || "", /Consider \/handoff/);
+    assert.equal(gate.telemetryRecorded, true);
+
+    const metrics = JSON.parse(
+      readFileSync(join(productHeroDir, "telemetry", "usage-metrics.json"), "utf8")
+    );
+    assert.equal(metrics.entries[0].skill, "precondition-gate");
 
     rmSync(repo, { recursive: true, force: true });
   });

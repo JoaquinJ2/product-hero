@@ -30,6 +30,7 @@ Commands:
   track      Make .product-hero/ committable (tracked storage mode)
   validate   Validate product-hero.config.json against the schema
   gate       Check v1 skill preconditions (config + context completeness)
+             Optional: --chat-messages <n> to record high-token telemetry when n > 30
   matt-info  Read Matt (AI Hero) tracker metadata without modifying Matt paths
 
 Options:
@@ -68,7 +69,20 @@ function runValidate() {
 
 function runGate() {
   const cwd = process.cwd();
-  const result = runPreconditionGate(cwd);
+  const chatMessagesIndex = args.indexOf("--chat-messages");
+  /** @type {{ chatMessageCount?: number }} */
+  const gateOptions = {};
+
+  if (chatMessagesIndex !== -1) {
+    const value = Number(args[chatMessagesIndex + 1]);
+    if (!Number.isFinite(value) || value < 0) {
+      console.error("gate: --chat-messages requires a non-negative number.");
+      process.exit(1);
+    }
+    gateOptions.chatMessageCount = value;
+  }
+
+  const result = runPreconditionGate(cwd, gateOptions);
 
   if (!result.pass) {
     console.error(result.message);
@@ -82,6 +96,9 @@ function runGate() {
   }
 
   console.log(result.message);
+  if (result.highTokenWarning) {
+    console.error(result.highTokenWarning);
+  }
   process.exit(0);
 }
 

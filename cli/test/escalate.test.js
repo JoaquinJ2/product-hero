@@ -247,6 +247,26 @@ describe("normalizeSlackMessages and scoring", () => {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });
+
+  it("strips implementation internals from escalation excerpts", () => {
+    const tempDir = mkdtempSync(join(tmpdir(), "product-hero-escalate-strip-"));
+    try {
+      const productHeroDir = sampleProductHeroDir(tempDir);
+      const context = loadEscalationContext(productHeroDir, slackConfig());
+      const messages = normalizeSlackMessages([
+        {
+          ...SAMPLE_SLACK_MESSAGES[0],
+          text: "Acme Corp reports failure in src/auth/login.ts line 42 during SSO.",
+        },
+      ]);
+      const rows = buildEscalationClassificationRows(messages, context);
+
+      assert.doesNotMatch(rows[0].excerpt, /login\.ts/);
+      assert.doesNotMatch(rows[0].excerpt, /line 42/i);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("buildEscalationClassificationRows", () => {

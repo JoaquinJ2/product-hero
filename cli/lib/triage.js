@@ -5,6 +5,11 @@ const { buildHitlConsentTable } = require("./hitl");
 const { loadReconciliationContext, buildCanvasRenderHint } = require("./reconciliation");
 const { isTrackerConnected, getIssueTrackerProvider } = require("./to-tickets");
 const { MATT_TRACKER_REL } = require("./matt-import");
+const {
+  getTier1VipAccounts,
+  extractVipKeywords,
+  detectVipSignalsInText,
+} = require("./vip-context");
 
 const NEXT_SKILL_AFTER_TRIAGE = "/sync";
 const TRIAGE_LABELS_DOC_REL = "docs/agents/triage-labels.md";
@@ -257,14 +262,7 @@ function loadTriageContext(productHeroDir, config) {
     ? readFileSync(businessModelPath, "utf8")
     : null;
 
-  const vipContext = config.vip_context;
-  const vipAccounts =
-    vipContext &&
-    typeof vipContext === "object" &&
-    Array.isArray(vipContext.tier_1_vip)
-      ? vipContext.tier_1_vip.filter((entry) => typeof entry === "string")
-      : [];
-
+  const vipAccounts = getTier1VipAccounts(config);
   const vipKeywords = extractVipKeywords(personasContent, businessModelContent);
 
   return {
@@ -277,50 +275,14 @@ function loadTriageContext(productHeroDir, config) {
 }
 
 /**
- * @param {string | null} personasContent
- * @param {string | null} businessModelContent
- * @returns {string[]}
- */
-function extractVipKeywords(personasContent, businessModelContent) {
-  const keywords = new Set(["vip", "enterprise", "strategic account"]);
-  const corpus = `${personasContent || ""}\n${businessModelContent || ""}`.toLowerCase();
-
-  if (/\benterprise\b/.test(corpus)) {
-    keywords.add("enterprise");
-  }
-  if (/\bvip\b/.test(corpus)) {
-    keywords.add("vip");
-  }
-  if (/\bstrategic\b/.test(corpus)) {
-    keywords.add("strategic");
-  }
-
-  return [...keywords];
-}
-
-/**
  * @param {TrackerInboxItem} item
  * @param {ReturnType<typeof loadTriageContext>} context
  * @returns {string[]}
  */
 function detectVipSignals(item, context) {
-  const haystack = `${item.title}\n${item.body}`.toLowerCase();
-  /** @type {string[]} */
-  const signals = [];
-
-  for (const account of context.vipAccounts) {
-    if (haystack.includes(account.toLowerCase())) {
-      signals.push(`VIP account match: ${account}`);
-    }
-  }
-
-  for (const keyword of context.vipKeywords) {
-    if (haystack.includes(keyword.toLowerCase())) {
-      signals.push(`VIP keyword match: ${keyword}`);
-    }
-  }
-
-  return [...new Set(signals)];
+  return detectVipSignalsInText(`${item.title}\n${item.body}`, context, {
+    style: "triage",
+  });
 }
 
 /**
@@ -581,7 +543,7 @@ function buildTriageBrief(config) {
     "- needs-info with activity",
     "",
     "Cross-reference each item against specs/live/ and roadmap.md.",
-    "Elevate VIP-related items using context/user-personas.md, context/business-model.md, and vip_context.tier_1_vip.",
+    "Elevate VIP-related items using context/user-personas.md, context/business-model.md, and client_tiers.tier_1_vip.",
     "",
     `Apply triage labels from ${TRIAGE_LABELS_DOC_REL} only after HITL [Y].`,
     "Prefer Cursor Canvas when multiple items are in scope; otherwise use markdown summary.",
@@ -743,6 +705,7 @@ module.exports = {
   sortInboxOldestFirst,
   bucketInboxItems,
   loadTriageContext,
+  getTier1VipAccounts,
   extractVipKeywords,
   detectVipSignals,
   crossReferenceInboxItem,
