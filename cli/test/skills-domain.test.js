@@ -442,6 +442,39 @@ describe("session continuity skills package", () => {
     assert.match(contextMap, /`\/to-spec`/);
   });
 
+  it("triage documents inbox buckets, VIP elevation, HITL labels, and CLI helpers", () => {
+    const skill = readSkill("upkeep/triage/SKILL.md");
+    assert.match(skill, /inbox/i);
+    assert.match(skill, /unlabeled/i);
+    assert.match(skill, /needs-triage/i);
+    assert.match(skill, /needs-info/i);
+    assert.match(skill, /VIP/i);
+    assert.match(skill, /triage-labels\.md/);
+    assert.match(skill, /cli\/lib\/triage\.js/);
+    assert.match(skill, /buildTrackerInboxReadPlan/);
+    assert.match(skill, /buildTriageLabelHitlPlan/);
+    assert.match(skill, /recordTriageLabelMutations/);
+    assert.match(skill, /specs\/live/);
+    assert.match(skill, /Canvas/i);
+    assert.match(skill, /HITL/i);
+    assert.match(skill, /Preconditions/i);
+    assert.match(skill, /\/bootstrap/);
+    assert.match(skill, /\/setup-product/);
+    assert.match(skill, /English persistence/i);
+    assert.match(skill, /{{core_entities\.delivery_unit}}/);
+    assert.match(skill, /\/sync/);
+    assert.match(skill, /Never writes:.*specs/);
+    assert.match(skill, /Never writes:.*Matt paths/);
+    assert.match(skill, /Never writes:.*external tracker/s);
+  });
+
+  it("documents triage in context-map routing table", () => {
+    const contextMap = readSkill("context-map.md");
+    assert.match(contextMap, /`\/triage`/);
+    assert.match(contextMap, /inbox classification/i);
+    assert.match(contextMap, /`\/sync`/);
+  });
+
   it("to-tickets documents Jira tracker integration helpers", () => {
     const skill = readSkill("main-flow/to-tickets/SKILL.md");
     assert.match(skill, /cli\/lib\/jira\.js/);

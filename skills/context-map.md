@@ -52,6 +52,7 @@ Setup path (run once per repo):
 npx product-hero init
   → /bootstrap              (polymorphic config)
   → /setup-product          (fill context/ pillars)
+  → /setup-tracker          (optional — docs/agents/issue-tracker.md; skip if md-only or Matt already configured)
 ```
 
 ## Per-skill routing table
@@ -60,6 +61,7 @@ npx product-hero init
 |---|---|---|---|
 | `/bootstrap` | repo root, `docs/agents/` (Matt) | `product-hero.config.json`, folder scaffold | → `/setup-product` when config saved |
 | `/setup-product` | config, empty `context/*.md` | `context/*.md`, `CONTEXT.md` terms | — (gate target) |
+| `/setup-tracker` | repo root, `docs/agents/issue-tracker.md` (optional) | `issue-tracker.md` if missing, sync `issue_tracker` in config | reuse Matt file when present |
 | `/grill-with-docs` | `.product-hero/CONTEXT.md`, config, codebase | `CONTEXT.md` (via domain-modeling) | missing config → `/bootstrap`; incomplete context → `/setup-product` |
 | `/grill-strategy` | `context/`, config, roadmap | — | same gate redirects |
 | `/decision-map` | `CONTEXT.md`, config | `maps/{slug}.md` | same gate redirects |
@@ -76,6 +78,7 @@ npx product-hero init
 | `/sync` | roadmap, specs, tracker (read-only) | drift table (chat/Canvas) | → `/prioritize` when drift detected |
 | `/capture-feedback` | config, `context/`, codebase, optional specs | synthesis notes and/or tracker bugs (HITL) | → `/handoff`; no spec required |
 | `/synthesis` | unstructured input, `context/user-personas.md`, config | grouped opportunities (chat/Canvas); may update personas | → `/prioritize` or `/to-spec`; invokes domain-modeling when terms shift |
+| `/triage` | tracker inbox (read-only), live specs, roadmap, personas, business model | inbox classification (chat/Canvas); labels via HITL only | → `/sync`; never mutates tracker without `[Y]` |
 | `domain-modeling` | `.product-hero/CONTEXT.md` | `CONTEXT.md` | model-invoked only; no slash command |
 
 ## Matt coexistence (PRD §12)
@@ -88,7 +91,7 @@ Product Hero **reads** but **never writes**:
 
 Product Hero **owns** `.product-hero/` only. Never modify Matt paths.
 
-If `docs/agents/issue-tracker.md` exists, `/bootstrap` may offer importing tracker provider/workspace into `product-hero.config.json` without duplicating `docs/agents/`.
+If `docs/agents/issue-tracker.md` exists, `/bootstrap` or `/setup-tracker` may import provider/workspace into `product-hero.config.json` without duplicating `docs/agents/`.
 
 ## Config interpolation
 
