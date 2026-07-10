@@ -20,7 +20,7 @@ const REVIEW_STATUS_DEVIATION = "deviation";
 const REVIEW_VERDICT_PASS = "pass";
 const REVIEW_VERDICT_FAIL = "fail";
 
-const NEXT_SKILL_WHEN_CLEAR = "/ship-spec";
+const NEXT_SKILL_WHEN_CLEAR = "/ph-ship-spec";
 
 /** @type {readonly string[]} */
 const REVIEW_STATUSES = Object.freeze([
@@ -115,7 +115,7 @@ function resolveReviewSpecTarget(productHeroDir, config, deliveryUnit) {
   }
 
   throw new Error(
-    `No draft or live spec found for delivery unit: ${toSlug(deliveryUnit)}. Run /to-spec first.`
+    `No draft or live spec found for delivery unit: ${toSlug(deliveryUnit)}. Run /ph-to-spec first.`
   );
 }
 
@@ -171,7 +171,7 @@ function parseTrackerRef(ref) {
 function buildTrackerAcReadPlan(config, trackerRefs, repoRoot) {
   return buildIssueTrackerReadPlan(repoRoot || process.cwd(), config, {
     refs: trackerRefs,
-    purpose: "review-spec acceptance criteria cross-check",
+    purpose: "ph-review-spec acceptance criteria cross-check",
   });
 }
 
@@ -197,7 +197,7 @@ function buildReviewSpecBrief(config, context) {
     trackerNote,
     "",
     "For each criterion, record status: matched, gap (not implemented), or deviation (implemented differently).",
-    "Unresolved gaps or deviations **block** `/ship-spec`. Resolve in code or update the spec via `/to-spec` first.",
+    "Unresolved gaps or deviations **block** `/ph-ship-spec`. Resolve in code or update the spec via `/ph-to-spec` first.",
     "",
     "Read-only toward external systems unless the user explicitly approves tracker updates via HITL.",
     "",
@@ -252,7 +252,7 @@ function canProceedToShip(summary) {
  * @returns {string}
  */
 function buildShipBlockedMessage(summary) {
-  const parts = ["Cannot proceed to /ship-spec until all review findings are resolved."];
+  const parts = ["Cannot proceed to /ph-ship-spec until all review findings are resolved."];
 
   if (summary.gapCount > 0) {
     parts.push(`${summary.gapCount} gap(s) — implementation missing for spec ACs.`);
@@ -264,7 +264,7 @@ function buildShipBlockedMessage(summary) {
     );
   }
 
-  parts.push("Fix the implementation or update the spec via /to-spec, then re-run /review-spec.");
+  parts.push("Fix the implementation or update the spec via /ph-to-spec, then re-run /ph-review-spec.");
   return parts.join(" ");
 }
 
@@ -352,8 +352,8 @@ function buildSpecReviewReport(options) {
   const verdictLabel = summary.verdict === REVIEW_VERDICT_PASS ? "PASS" : "FAIL";
   const shipLine =
     summary.verdict === REVIEW_VERDICT_PASS
-      ? "Ready to proceed to `/ship-spec`."
-      : "Cannot proceed to `/ship-spec` until gaps and unresolved deviations are cleared.";
+      ? "Ready to proceed to `/ph-ship-spec`."
+      : "Cannot proceed to `/ph-ship-spec` until gaps and unresolved deviations are cleared.";
 
   const sections = [
     `# Spec Review: ${deliverySlug}`,
@@ -383,7 +383,7 @@ function buildSpecReviewReport(options) {
     "## Recommended next step",
     summary.verdict === REVIEW_VERDICT_PASS
       ? NEXT_SKILL_WHEN_CLEAR
-      : "Resolve findings or update the spec via /to-spec, then re-run /review-spec.",
+      : "Resolve findings or update the spec via /ph-to-spec, then re-run /ph-review-spec.",
     "",
   ];
 

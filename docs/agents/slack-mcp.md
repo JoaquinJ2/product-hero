@@ -31,7 +31,7 @@ The CLI injects credentials at runtime. **The agent must never read or write `.e
 
 | Skill | What to read |
 |---|---|
-| `/escalate` | Recent messages and thread replies in `slack_monitoring.support_channels` |
+| `/ph-escalate` | Recent messages and thread replies in `slack_monitoring.support_channels` |
 
 Use MCP read tools only. Typical window: last 48 hours of support-channel activity.
 
@@ -43,8 +43,8 @@ Before posting alert messages or creating tracker items from Slack signals, pres
 
 | Skill | Write action |
 |---|---|
-| `/escalate` | Post VIP churn alert to `slack_monitoring.alert_channel` |
-| `/escalate` | Create tracker issue for high-urgency VIP churn (when tracker connected) |
+| `/ph-escalate` | Post VIP churn alert to `slack_monitoring.alert_channel` |
+| `/ph-escalate` | Create tracker issue for high-urgency VIP churn (when tracker connected) |
 
 Use `buildEscalationHitlPlan()` then `recordEscalationMutations()` from the CLI after `[Y]`. The CLI returns MCP/tracker commands — the agent does not call Slack REST directly.
 
@@ -52,7 +52,7 @@ All alert text and tracker titles must be in English.
 
 ## Scoring context
 
-`/escalate` cross-references each signal against:
+`/ph-escalate` cross-references each signal against:
 
 - `context/business-model.md` — churn and renewal language
 - `context/product-stack.md` — integration and platform keywords
@@ -61,8 +61,8 @@ All alert text and tracker titles must be in English.
 
 ## Follow-up skills
 
-- High-urgency VIP churn with a connected tracker → `/triage`
-- Monitoring-only session or low urgency → `/handoff`
+- High-urgency VIP churn with a connected tracker → `/ph-triage`
+- Monitoring-only session or low urgency → `/ph-handoff`
 
 ## When a skill says "read Slack support channels"
 

@@ -6,8 +6,8 @@ const { toSlug } = require("./to-spec");
 const { assertProductHeroWritePath } = require("./glossary");
 const { writeContextPillar } = require("./setup-product");
 
-const NEXT_SKILL_PRIORITIZE = "/prioritize";
-const NEXT_SKILL_TO_SPEC = "/to-spec";
+const NEXT_SKILL_PRIORITIZE = "/ph-prioritize";
+const NEXT_SKILL_TO_SPEC = "/ph-to-spec";
 const USER_PERSONAS_RELATIVE_PATH = "context/user-personas.md";
 
 /** @type {readonly string[]} */
@@ -511,14 +511,14 @@ function buildSynthesisBrief(config) {
     "",
     "Cluster unstructured dumps into grouped opportunities for {{core_entities.delivery_unit}} planning.",
     "",
-    "Accept raw transcripts, notes, or structured `/capture-feedback` synthesis notes.",
+    "Accept raw transcripts, notes, or structured `/ph-capture-feedback` synthesis notes.",
     "Write all persisted output in English.",
     "",
-    "When domain terms shift, invoke `skills/domain-modeling/SKILL.md` and update `.product-hero/CONTEXT.md` inline.",
+    "When domain terms shift, invoke `skills/ph-domain-modeling/SKILL.md` and update `.product-hero/CONTEXT.md` inline.",
     "When persona archetypes emerge, update `context/user-personas.md` with `writeUserPersonaUpdates()`.",
     "",
-    "Emit roadmap-ready lines with `source: synthesis-YYYY-MM-DD` for `/prioritize`.",
-    "Recommend `/prioritize` for multiple opportunities or `/to-spec` when one opportunity is ready to shape.",
+    "Emit roadmap-ready lines with `source: synthesis-YYYY-MM-DD` for `/ph-prioritize`.",
+    "Recommend `/ph-prioritize` for multiple opportunities or `/ph-to-spec` when one opportunity is ready to shape.",
     "",
     "Vocabulary: {{core_entities.delivery_unit}} / {{core_entities.parent_unit}}.",
     "",

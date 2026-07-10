@@ -63,8 +63,8 @@ describe("getMapsFolder", () => {
     const config = sampleConfig();
     assert.equal(getMapsFolder(config), "maps");
 
-    config.folder_mapping.maps = "planning/decision-maps";
-    assert.equal(getMapsFolder(config), "planning/decision-maps");
+    config.folder_mapping.maps = "planning/ph-decision-maps";
+    assert.equal(getMapsFolder(config), "planning/ph-decision-maps");
   });
 
   it("requires folder_mapping.maps", () => {

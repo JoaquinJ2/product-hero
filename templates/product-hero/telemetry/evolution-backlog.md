@@ -5,7 +5,7 @@ updated: null
 
 # Evolution backlog
 
-Append-only friction signals for `/self-upgrade`. All entry content in English.
+Append-only friction signals for `/ph-self-upgrade`. All entry content in English.
 
 ## Entry schema
 

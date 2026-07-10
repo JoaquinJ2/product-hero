@@ -47,12 +47,12 @@ function completeContext(productHeroDir) {
 describe("V1_MAIN_PIPELINE", () => {
   it("documents the PRD §6.2 main flow in order", () => {
     assert.deepEqual(V1_MAIN_PIPELINE, [
-      "/grill-with-docs",
-      "/decision-map",
-      "/grill-strategy",
-      "/to-spec",
-      "/to-tickets",
-      "/handoff",
+      "/ph-grill-docs",
+      "/ph-decision-map",
+      "/ph-grill-strategy",
+      "/ph-to-spec",
+      "/ph-to-tickets",
+      "/ph-handoff",
     ]);
   });
 });
@@ -62,41 +62,41 @@ describe("buildV1PipelineSummary", () => {
     const summary = buildV1PipelineSummary(sampleConfig());
 
     assert.match(summary, /feature/i);
-    assert.match(summary, /\/grill-with-docs/);
-    assert.match(summary, /\/to-spec/);
-    assert.match(summary, /\/handoff/);
+    assert.match(summary, /\/ph-grill-docs/);
+    assert.match(summary, /\/ph-to-spec/);
+    assert.match(summary, /\/ph-handoff/);
   });
 });
 
 describe("routeUserIntent", () => {
   it("routes vague ideas to grill-with-docs", () => {
     const route = routeUserIntent({ intent: "I have a vague product idea to explore" });
-    assert.equal(route.recommendedSkill, "/grill-with-docs");
+    assert.equal(route.recommendedSkill, "/ph-grill-docs");
     assert.equal(route.requiresConfirmation, true);
   });
 
   it("routes open strategic questions to decision-map", () => {
     const route = routeUserIntent({ intent: "We still have multiple open questions before spec work" });
-    assert.equal(route.recommendedSkill, "/decision-map");
+    assert.equal(route.recommendedSkill, "/ph-decision-map");
   });
 
   it("routes stakeholder validation to grill-strategy", () => {
     const route = routeUserIntent({ intent: "Stress test this with CEO and engineering stakeholders" });
-    assert.equal(route.recommendedSkill, "/grill-strategy");
+    assert.equal(route.recommendedSkill, "/ph-grill-strategy");
   });
 
   it("routes spec and ticket intents to the correct v1 skills", () => {
     assert.equal(
       routeUserIntent({ intent: "Write the spec for this feature" }).recommendedSkill,
-      "/to-spec"
+      "/ph-to-spec"
     );
     assert.equal(
       routeUserIntent({ intent: "Break this into vertical slices and tickets" }).recommendedSkill,
-      "/to-tickets"
+      "/ph-to-tickets"
     );
     assert.equal(
       routeUserIntent({ intent: "End this session and hand off" }).recommendedSkill,
-      "/handoff"
+      "/ph-handoff"
     );
   });
 });
@@ -118,7 +118,7 @@ describe("resolveAskHeroRouting", () => {
       intent: "Help me write a spec",
     });
 
-    assert.equal(routing.redirect, "/bootstrap");
+    assert.equal(routing.redirect, "/ph-bootstrap");
     assert.match(routing.reason, /init/i);
     assert.equal(routing.requiresConfirmation, true);
   });
@@ -140,7 +140,7 @@ describe("resolveAskHeroRouting", () => {
       intent: "Help me write a spec",
     });
 
-    assert.equal(routing.redirect, "/setup-product");
+    assert.equal(routing.redirect, "/ph-setup-product");
     assert.match(routing.reason, /context/i);
   });
 
@@ -163,7 +163,7 @@ describe("resolveAskHeroRouting", () => {
     });
 
     assert.equal(routing.redirect, null);
-    assert.equal(routing.recommendedSkill, "/to-spec");
+    assert.equal(routing.recommendedSkill, "/ph-to-spec");
     assert.match(routing.reason, /feature/i);
     assert.equal(routing.requiresConfirmation, true);
   });
@@ -180,30 +180,30 @@ describe("global registry helpers", () => {
     const missing = findGlobalSkillsNotInProject(
       {
         skills: [
-          { name: "prioritize", package: "product-hero" },
-          { name: "to-spec", package: "product-hero" },
+          { name: "ph-prioritize", package: "product-hero" },
+          { name: "ph-to-spec", package: "product-hero" },
         ],
       },
-      ["to-spec", "handoff"]
+      ["ph-to-spec", "ph-handoff"]
     );
 
-    assert.deepEqual(missing, [{ name: "prioritize", package: "product-hero" }]);
+    assert.deepEqual(missing, [{ name: "ph-prioritize", package: "product-hero" }]);
   });
 
   it("buildRoutingRecommendation mentions global registry skills when relevant", () => {
     const recommendation = buildRoutingRecommendation({
       config: sampleConfig(),
       intent: "What should I do next in the pipeline?",
-      projectSkills: ["to-spec", "handoff"],
+      projectSkills: ["ph-to-spec", "ph-handoff"],
       globalRegistry: {
-        skills: [{ name: "prioritize", package: "product-hero", phase: "v1.1" }],
+        skills: [{ name: "ph-prioritize", package: "product-hero", phase: "v1.1" }],
       },
     });
 
-    assert.equal(recommendation.recommendedSkill, "/ask-hero");
-    assert.match(recommendation.globalRegistryNote, /prioritize/i);
+    assert.equal(recommendation.recommendedSkill, "/ph");
+    assert.match(recommendation.globalRegistryNote, /ph-prioritize/i);
     assert.match(recommendation.globalRegistryNote, /global-registry\.json/);
-    assert.match(recommendation.pipelineSummary, /\/grill-with-docs/);
+    assert.match(recommendation.pipelineSummary, /\/ph-grill-docs/);
     assert.equal(recommendation.requiresConfirmation, true);
   });
 });

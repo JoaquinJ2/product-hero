@@ -131,7 +131,7 @@ tu-proyecto/
     ├── roadmap.md                       # Índice estratégico Now/Next/Later/Shipped
     │
     └── telemetry/
-        ├── session-state.json           # Snapshot de /handoff
+        ├── session-state.json           # Snapshot de /ph-handoff
         ├── usage-metrics.json           # Métricas de uso (v2)
         ├── evolution-backlog.md         # Fricciones detectadas (v2)
         └── backups/                     # Respaldos de prompts (v2)
@@ -163,16 +163,16 @@ parent_unit
 draft (diseño/dev)  →  live (producción)  +  PDR inmutable
 ```
 
-- `/to-spec` escribe y itera en `specs/draft/`
-- `/ship-spec` promociona `draft → live` y crea el PDR
-- Si la entidad ya existe en `live/`, `/to-spec` entra en modo iteración (lee live como baseline)
+- `/ph-to-spec` escribe y itera en `specs/draft/`
+- `/ph-ship-spec` promociona `draft → live` y crea el PDR
+- Si la entidad ya existe en `live/`, `/ph-to-spec` entra en modo iteración (lee live como baseline)
 
 ### 3.3 Bucket `_unassigned/`
 
 Delivery units sin parent claro pueden vivir temporalmente en `specs/draft/_unassigned/`.
 
-- `/ship-spec` **bloquea** si el parent no está asignado
-- `/backlog-health` flaggea items >48h sin parent
+- `/ph-ship-spec` **bloquea** si el parent no está asignado
+- `/ph-backlog-health` flaggea items >48h sin parent
 
 ### 3.4 Autoridad de datos (tres capas)
 
@@ -213,17 +213,17 @@ Archivo fijo `.product-hero/roadmap.md`. Índice estratégico, no fuente de verd
 
 | Skill | Acción sobre roadmap |
 |---|---|
-| `/prioritize` | Reordena y asigna scores (único escritor del orden) |
-| `/to-spec` | Promueve item de Next → Now |
-| `/ship-spec` | Mueve de Now → Shipped |
+| `/ph-prioritize` | Reordena y asigna scores (único escritor del orden) |
+| `/ph-to-spec` | Promueve item de Next → Now |
+| `/ph-ship-spec` | Mueve de Now → Shipped |
 
 ### 3.6 Tickets y vertical slices
 
 Inspirado en `/to-issues` de AI Hero (tracer bullets).
 
-**Con tracker conectado:** `/to-tickets` crea vertical slices directamente en Jira/Linear/GitHub. Actualiza `tracker_refs` en el frontmatter del spec. Cero archivos de tickets locales.
+**Con tracker conectado:** `/ph-to-tickets` crea vertical slices directamente en Jira/Linear/GitHub. Actualiza `tracker_refs` en el frontmatter del spec. Cero archivos de tickets locales.
 
-**Sin tracker (`provider: none`):** `/to-tickets` escribe sección `## Vertical Slices` embebida en el draft spec. Al conectar tracker después, migra slices al tracker y reemplaza la sección por `tracker_refs`.
+**Sin tracker (`provider: none`):** `/ph-to-tickets` escribe sección `## Vertical Slices` embebida en el draft spec. Al conectar tracker después, migra slices al tracker y reemplaza la sección por `tracker_refs`.
 
 **Frontmatter de spec (con tracker):**
 
@@ -241,7 +241,7 @@ tracker_refs:
 
 ### 3.7 Reconciliación
 
-Skills `/sync` y `/backlog-health` comparan tres puntos:
+Skills `/ph-sync` y `/ph-backlog-health` comparan tres puntos:
 
 1. `roadmap.md` — prioridad estratégica
 2. `specs/draft/*.md` — requerimientos + tracker_refs
@@ -380,20 +380,20 @@ Cada skill ejecuta transparentemente antes de procesar:
 ```text
 SI NO existe ".product-hero/product-hero.config.json" ENTONCES:
     Detener → "Entorno físico no inicializado."
-    Desviar a /bootstrap
+    Desviar a /ph-bootstrap
 FIN SI
 
 SI existe config ENTONCES:
     Para cada archivo en context/ (*.md):
         SI no existe O vacío O contiene "TODO"/"Vacío" ENTONCES:
             Detener → "Memoria de producto incompleta."
-            Desviar a /setup-product
+            Desviar a /ph-setup-product
         FIN SI
     Fin Para
 FIN SI
 
 SI historial de chat > 30 mensajes ENTONCES:
-    Advertir: "⚠️ Ventana de tokens alta. Se recomienda /handoff."
+    Advertir: "⚠️ Ventana de tokens alta. Se recomienda /ph-handoff."
 FIN SI
 
 Ejecutar skill solicitada.
@@ -446,18 +446,18 @@ Usuario (ES): "Queremos login con SSO para clientes enterprise"
 
 | AI Hero (engineering) | Product Hero (PM) | Diferencia |
 |---|---|---|
-| `/setup-matt-pocock-skills` | `/bootstrap` + `/setup-product` | Config JSON polimórfico |
-| `/grill-with-docs` | `/grill-with-docs` | Mismo patrón, dominio PM |
-| `/grill-me` | `/grill-strategy` | Stakeholders vs entrevista |
-| `/decision-mapping` | `/decision-map` | Maps en `.product-hero/maps/` |
-| `/to-prd` | `/to-spec` | Escribe MD local, no tracker |
-| `/to-issues` | `/to-tickets` | Vertical slices → tracker o embebidos |
-| `/triage` | `/triage` (v2) | Inbox del tracker + live specs |
-| `/qa` | `/capture-feedback` (v1.1) | Feedback conversacional → synthesis/Jira |
-| `/code-review` (eje Spec) | `/review-spec` (v1.1) | ¿Implementación cumple la spec? |
-| `/ask-matt` | `/ask-hero` | Router de flujos PM |
-| `/handoff` | `/handoff` | Compacta a `telemetry/session-state.json` |
-| `/implement` | *(no equivalente)* | Product Hero termina en `/ship-spec` |
+| `/setup-matt-pocock-skills` | `/ph-bootstrap` + `/ph-setup-product` | Config JSON polimórfico |
+| `/ph-grill-docs` | `/ph-grill-docs` | Mismo patrón, dominio PM |
+| `/grill-me` | `/ph-grill-strategy` | Stakeholders vs entrevista |
+| `/ph-decision-mapping` | `/ph-decision-map` | Maps en `.product-hero/maps/` |
+| `/to-prd` | `/ph-to-spec` | Escribe MD local, no tracker |
+| `/to-issues` | `/ph-to-tickets` | Vertical slices → tracker o embebidos |
+| `/ph-triage` | `/ph-triage` (v2) | Inbox del tracker + live specs |
+| `/qa` | `/ph-capture-feedback` (v1.1) | Feedback conversacional → synthesis/Jira |
+| `/code-review` (eje Spec) | `/ph-review-spec` (v1.1) | ¿Implementación cumple la spec? |
+| `/ask-matt` | `/ph` | Router de flujos PM |
+| `/ph-handoff` | `/ph-handoff` | Compacta a `telemetry/session-state.json` |
+| `/implement` | *(no equivalente)* | Product Hero termina en `/ph-ship-spec` |
 | `domain-modeling` | `domain-modeling` | Model-invoked, no slash command |
 
 ### 6.2 Fase v1 — Main flow PM
@@ -466,15 +466,15 @@ Usuario (ES): "Queremos login con SSO para clientes enterprise"
 
 | Skill | Tipo | Descripción |
 |---|---|---|
-| `/bootstrap` | User-invoked | 3 preguntas (modelo de negocio, unidad de entrega, criterio de agrupación). Escribe config + carpetas. Invoca `/setup-product`. |
-| `/setup-product` | User-invoked | Entrevista secuencial sobre 5 pilares: Finanzas, Arquetipos, Principios, OKRs, Product Stack. Rellena `context/`. |
-| `/grill-with-docs` | User-invoked | Entrevista relentosa que afila el modelo de dominio. Actualiza `CONTEXT.md` en vivo. |
-| `/decision-map` | User-invoked | Para iniciativas complejas: crea mapa de decisiones en `maps/`, resuelve ticket a ticket con handoff entre sesiones. |
-| `/grill-strategy` | User-invoked | Stress test con personalidades: CEO (ROI), Eng (deuda técnica), Usuario (frustración). |
-| `/to-spec` | User-invoked | Genera spec polimórfica en `specs/draft/`. Modo iteración si existe en `live/`. |
-| `/to-tickets` | User-invoked | Vertical slices → tracker (HITL) o embebidos en spec (md-only). |
-| `/handoff` | User-invoked | Comprime sesión a `telemetry/session-state.json`. |
-| `/ask-hero` | User-invoked | Router: traduce necesidad en pipeline de comandos. |
+| `/ph-bootstrap` | User-invoked | 3 preguntas (modelo de negocio, unidad de entrega, criterio de agrupación). Escribe config + carpetas. Invoca `/ph-setup-product`. |
+| `/ph-setup-product` | User-invoked | Entrevista secuencial sobre 5 pilares: Finanzas, Arquetipos, Principios, OKRs, Product Stack. Rellena `context/`. |
+| `/ph-grill-docs` | User-invoked | Entrevista relentosa que afila el modelo de dominio. Actualiza `CONTEXT.md` en vivo. |
+| `/ph-decision-map` | User-invoked | Para iniciativas complejas: crea mapa de decisiones en `maps/`, resuelve ticket a ticket con handoff entre sesiones. |
+| `/ph-grill-strategy` | User-invoked | Stress test con personalidades: CEO (ROI), Eng (deuda técnica), Usuario (frustración). |
+| `/ph-to-spec` | User-invoked | Genera spec polimórfica en `specs/draft/`. Modo iteración si existe en `live/`. |
+| `/ph-to-tickets` | User-invoked | Vertical slices → tracker (HITL) o embebidos en spec (md-only). |
+| `/ph-handoff` | User-invoked | Comprime sesión a `telemetry/session-state.json`. |
+| `/ph` | User-invoked | Router: traduce necesidad en pipeline de comandos. |
 | `domain-modeling` | Model-invoked | Mantiene glosario en `CONTEXT.md`. |
 | **Cursor Rule** | Infra | HITL + guard rails globales. |
 
@@ -482,12 +482,12 @@ Usuario (ES): "Queremos login con SSO para clientes enterprise"
 
 ```
 idea vaga
-  → /grill-with-docs          (afilar vocabulario)
-  → /decision-map             (si hay preguntas abiertas múltiples)
-  → /grill-strategy           (validar con stakeholders)
-  → /to-spec                  (spec en MD)
-  → /to-tickets               (slices → Jira o embebidos)
-  → /handoff                  (limpiar sesión)
+  → /ph-grill-docs          (afilar vocabulario)
+  → /ph-decision-map             (si hay preguntas abiertas múltiples)
+  → /ph-grill-strategy           (validar con stakeholders)
+  → /ph-to-spec                  (spec en MD)
+  → /ph-to-tickets               (slices → Jira o embebidos)
+  → /ph-handoff                  (limpiar sesión)
 ```
 
 ### 6.3 Fase v1.1 — Ciclo completo + upkeep
@@ -496,26 +496,26 @@ idea vaga
 
 | Skill | Descripción |
 |---|---|
-| `/prioritize` | RICE (SaaS) o MoSCoW (Agency) contra OKRs. Reescribe `roadmap.md`. Lee tracker si conectado. |
-| `/ship-spec` | Promociona `draft → live`. Crea PDR. Bloquea si parent unassigned. Invoca `/to-gtm`. |
-| `/to-gtm` | Changelog público + Sales Brief + copys de marketing desde live spec. |
-| `/backlog-health` | Linter: duplicados, huérfanos, drift spec↔tracker, items en `_unassigned/` >48h. |
-| `/sync` | Diff explícito roadmap ↔ tracker ↔ specs. Tabla de drift. Canvas preferido. |
-| `/review-spec` | Eje Spec: ¿lo construido cumple la live spec y ACs del tracker? Pre-requisito de ship. |
-| `/capture-feedback` | On-ramp conversacional: PM reporta problemas → input para synthesis o bug en Jira (HITL). |
+| `/ph-prioritize` | RICE (SaaS) o MoSCoW (Agency) contra OKRs. Reescribe `roadmap.md`. Lee tracker si conectado. |
+| `/ph-ship-spec` | Promociona `draft → live`. Crea PDR. Bloquea si parent unassigned. Invoca `/ph-to-gtm`. |
+| `/ph-to-gtm` | Changelog público + Sales Brief + copys de marketing desde live spec. |
+| `/ph-backlog-health` | Linter: duplicados, huérfanos, drift spec↔tracker, items en `_unassigned/` >48h. |
+| `/ph-sync` | Diff explícito roadmap ↔ tracker ↔ specs. Tabla de drift. Canvas preferido. |
+| `/ph-review-spec` | Eje Spec: ¿lo construido cumple la live spec y ACs del tracker? Pre-requisito de ship. |
+| `/ph-capture-feedback` | On-ramp conversacional: PM reporta problemas → input para synthesis o bug en Jira (HITL). |
 
 **Flujo extendido v1.1:**
 
 ```
 [dev en Jira]
-  → /review-spec              (¿cumple la spec?)
-  → /ship-spec                (draft → live + PDR)
-  → /to-gtm                     (materiales de lanzamiento)
+  → /ph-review-spec              (¿cumple la spec?)
+  → /ph-ship-spec                (draft → live + PDR)
+  → /ph-to-gtm                     (materiales de lanzamiento)
 
 [upkeep periódico]
-  → /prioritize               (reordenar roadmap)
-  → /sync + /backlog-health    (detectar drift)
-  → /capture-feedback           (feedback de usuarios/QA)
+  → /ph-prioritize               (reordenar roadmap)
+  → /ph-sync + /ph-backlog-health    (detectar drift)
+  → /ph-capture-feedback           (feedback de usuarios/QA)
 ```
 
 ### 6.4 Fase v2 — Autonomía y conectividad
@@ -524,12 +524,12 @@ idea vaga
 
 | Skill | Descripción |
 |---|---|
-| `/synthesis` | Volcados desestructurados (transcripciones, notas) → oportunidades. Actualiza `user-personas.md`. |
-| `/triage` | Lee inbox del tracker. Clasifica contra live specs. Eleva VIPs. |
-| `/escalate` | Monitorea Slack/soporte. Alerta churn VIP cruzando `business-model.md` + `product-stack.md`. |
-| `/prototype-flow` | Prototipo de flujos/wireframes (Canvas) antes de `/to-spec`. Adaptación de `/prototype`. |
-| `/self-upgrade` | Analiza telemetría. Propone parches de prompts con diff PR. Backup en `telemetry/backups/`. |
-| `/rollback` | Restaura prompt desde backup si `/self-upgrade` corrompe comportamiento. |
+| `/ph-synthesis` | Volcados desestructurados (transcripciones, notas) → oportunidades. Actualiza `user-personas.md`. |
+| `/ph-triage` | Lee inbox del tracker. Clasifica contra live specs. Eleva VIPs. |
+| `/ph-escalate` | Monitorea Slack/soporte. Alerta churn VIP cruzando `business-model.md` + `product-stack.md`. |
+| `/ph-prototype-flow` | Prototipo de flujos/wireframes (Canvas) antes de `/ph-to-spec`. Adaptación de `/prototype`. |
+| `/ph-self-upgrade` | Analiza telemetría. Propone parches de prompts con diff PR. Backup en `telemetry/backups/`. |
+| `/ph-rollback` | Restaura prompt desde backup si `/ph-self-upgrade` corrompe comportamiento. |
 
 ---
 
@@ -537,18 +537,18 @@ idea vaga
 
 | Comando | Lecturas obligatorias | Salida principal | Efecto secundario | Archivos mutados |
 |---|---|---|---|---|
-| `/grill-with-docs` | `.product-hero/CONTEXT.md` | Preguntas + recomendaciones | Actualiza glosario PM | `.product-hero/CONTEXT.md` |
-| `/decision-map` | CONTEXT.md, config | Mapa de decisiones | Crea/actualiza tickets del mapa | `maps/{slug}.md` |
-| `/grill-strategy` | context/, config | Stress test | — | — |
-| `/to-spec` | config, context/, specs/live/, codebase, Matt CONTEXT.md | Spec formal | Promueve en roadmap Next→Now | `specs/draft/`, `roadmap.md` |
-| `/to-tickets` | draft spec, config, codebase | Slices (tracker o embebidos) | Actualiza tracker_refs en frontmatter | spec MD, tracker (HITL) |
-| `/prioritize` | roadmap, OKRs, business-model, tracker | Matriz priorizada | Reescribe orden | `roadmap.md` |
-| `/ship-spec` | draft spec, live spec | Confirmación cierre | Promociona draft→live, crea PDR, invoca to-gtm | specs/, decisions/, roadmap.md |
-| `/sync` | roadmap, specs, tracker | Tabla de drift | — | — (solo lectura) |
-| `/backlog-health` | roadmap, specs, tracker | Reporte de salud | — | — (solo lectura) |
-| `/handoff` | sesión actual | Resumen compacto | Guarda estado | `telemetry/session-state.json` |
-| `/synthesis` | datos brutos, personas | Oportunidades agrupadas | Actualiza arquetipos | `context/user-personas.md` |
-| `/self-upgrade` | telemetría | PR diff de prompts | Backup + parche | `skills/` (paquete), `telemetry/backups/` |
+| `/ph-grill-docs` | `.product-hero/CONTEXT.md` | Preguntas + recomendaciones | Actualiza glosario PM | `.product-hero/CONTEXT.md` |
+| `/ph-decision-map` | CONTEXT.md, config | Mapa de decisiones | Crea/actualiza tickets del mapa | `maps/{slug}.md` |
+| `/ph-grill-strategy` | context/, config | Stress test | — | — |
+| `/ph-to-spec` | config, context/, specs/live/, codebase, Matt CONTEXT.md | Spec formal | Promueve en roadmap Next→Now | `specs/draft/`, `roadmap.md` |
+| `/ph-to-tickets` | draft spec, config, codebase | Slices (tracker o embebidos) | Actualiza tracker_refs en frontmatter | spec MD, tracker (HITL) |
+| `/ph-prioritize` | roadmap, OKRs, business-model, tracker | Matriz priorizada | Reescribe orden | `roadmap.md` |
+| `/ph-ship-spec` | draft spec, live spec | Confirmación cierre | Promociona draft→live, crea PDR, invoca to-gtm | specs/, decisions/, roadmap.md |
+| `/ph-sync` | roadmap, specs, tracker | Tabla de drift | — | — (solo lectura) |
+| `/ph-backlog-health` | roadmap, specs, tracker | Reporte de salud | — | — (solo lectura) |
+| `/ph-handoff` | sesión actual | Resumen compacto | Guarda estado | `telemetry/session-state.json` |
+| `/ph-synthesis` | datos brutos, personas | Oportunidades agrupadas | Actualiza arquetipos | `context/user-personas.md` |
+| `/ph-self-upgrade` | telemetría | PR diff de prompts | Backup + parche | `skills/` (paquete), `telemetry/backups/` |
 
 ---
 
@@ -564,7 +564,7 @@ npx skills add JoaquinJ2/product-hero -y
 npx product-hero init
 
 # 3. Configurar (interactivo)
-# En Cursor: /bootstrap
+# En Cursor: /ph-bootstrap
 ```
 
 ### 8.2 Qué hace `npx product-hero init`
@@ -581,7 +581,7 @@ Ver §8.4 para modos `track` y `external`.
 
 ### 8.3 Registro global (opcional)
 
-`~/.product-hero/global-registry.json` — índice de skills instaladas en la máquina. Consultado por `/ask-hero` para recomendar skills globales no presentes en el proyecto activo.
+`~/.product-hero/global-registry.json` — índice de skills instaladas en la máquina. Consultado por `/ph` para recomendar skills globales no presentes en el proyecto activo.
 
 ### 8.4 Modos de almacenamiento Git
 
@@ -632,35 +632,35 @@ Por defecto, `.product-hero/` vive en el repo pero **no es commiteable** sin mod
 
 ### 9.2 Fase 1 — v1 skills (semanas 2–4)
 
-- [ ] `/bootstrap` + `/setup-product`
-- [ ] `/grill-with-docs` + `domain-modeling` (model-invoked)
-- [ ] `/decision-map`
-- [ ] `/grill-strategy`
-- [ ] `/to-spec` (con modo iteración y frontmatter)
-- [ ] `/to-tickets` (modo embebido + modo tracker con HITL)
-- [ ] `/handoff`
-- [ ] `/ask-hero`
+- [ ] `/ph-bootstrap` + `/ph-setup-product`
+- [ ] `/ph-grill-docs` + `domain-modeling` (model-invoked)
+- [ ] `/ph-decision-map`
+- [ ] `/ph-grill-strategy`
+- [ ] `/ph-to-spec` (con modo iteración y frontmatter)
+- [ ] `/ph-to-tickets` (modo embebido + modo tracker con HITL)
+- [ ] `/ph-handoff`
+- [ ] `/ph`
 - [ ] Publicar en `JoaquinJ2/product-hero`
 - [ ] Dogfood: usar Product Hero para construir Product Hero
 
 ### 9.3 Fase 2 — v1.1 skills (semanas 5–7)
 
-- [ ] `/prioritize` (RICE + MoSCoW)
-- [ ] `/review-spec`
-- [ ] `/ship-spec` + `/to-gtm`
-- [ ] `/backlog-health` + `/sync` (con Canvas)
-- [ ] `/capture-feedback`
+- [ ] `/ph-prioritize` (RICE + MoSCoW)
+- [ ] `/ph-review-spec`
+- [ ] `/ph-ship-spec` + `/ph-to-gtm`
+- [ ] `/ph-backlog-health` + `/ph-sync` (con Canvas)
+- [ ] `/ph-capture-feedback`
 - [ ] Integración Jira MCP (read + write con HITL)
 - [ ] Integración Linear MCP
 
 ### 9.4 Fase 3 — v2 skills (semanas 8+)
 
-- [ ] `/synthesis`
-- [ ] `/triage`
-- [ ] `/escalate` (Slack MCP)
-- [ ] `/prototype-flow` (Canvas)
+- [ ] `/ph-synthesis`
+- [ ] `/ph-triage`
+- [ ] `/ph-escalate` (Slack MCP)
+- [ ] `/ph-prototype-flow` (Canvas)
 - [ ] Telemetría (`usage-metrics.json`, `evolution-backlog.md`)
-- [ ] `/self-upgrade` + `/rollback`
+- [ ] `/ph-self-upgrade` + `/ph-rollback`
 
 ---
 
@@ -668,7 +668,7 @@ Por defecto, `.product-hero/` vive en el repo pero **no es commiteable** sin mod
 
 ### v1 — Done cuando:
 
-1. Un usuario ejecuta `npx skills add` + `npx product-hero init` + `/bootstrap` y obtiene un `.product-hero/` funcional
+1. Un usuario ejecuta `npx skills add` + `npx product-hero init` + `/ph-bootstrap` y obtiene un `.product-hero/` funcional
 2. Puede llevar una idea desde grilling hasta spec + tickets (embebidos o en Jira) en un flujo continuo
 3. `CONTEXT.md` se actualiza durante grilling sin intervención manual
 4. Ninguna mutación externa ocurre sin bloque HITL `[Y]`
@@ -680,14 +680,14 @@ Por defecto, `.product-hero/` vive en el repo pero **no es commiteable** sin mod
 ### v1.1 — Done cuando:
 
 1. Un ciclo completo draft → live + PDR + GTM funciona
-2. `/sync` detecta y reporta drift entre roadmap, specs y tracker
-3. `/review-spec` bloquea ship si hay desviaciones no resueltas
+2. `/ph-sync` detecta y reporta drift entre roadmap, specs y tracker
+3. `/ph-review-spec` bloquea ship si hay desviaciones no resueltas
 
 ### v2 — Done cuando:
 
 1. Integraciones MCP operativas (Jira, Linear, Slack)
-2. Telemetría alimenta `/self-upgrade` con propuestas de mejora
-3. `/rollback` restaura prompts corruptos
+2. Telemetría alimenta `/ph-self-upgrade` con propuestas de mejora
+3. `/ph-rollback` restaura prompts corruptos
 
 ---
 
@@ -715,18 +715,18 @@ Las skills de Product Hero **exploran el codebase** cuando necesitan contexto t�
 
 | Skill | Por qué lee código |
 |---|---|
-| `/to-spec` | Entender estado actual, seams, limitaciones técnicas |
-| `/to-tickets` | Vertical slices realistas y alcanzables |
-| `/review-spec` | Comparar implementación vs spec |
-| `/capture-feedback` | Identificar límites del feature sin referenciar internals en tickets |
-| `/grill-with-docs` | Opcional — validar términos contra el código |
-| `/bootstrap` | Detectar setup existente de Matt |
+| `/ph-to-spec` | Entender estado actual, seams, limitaciones técnicas |
+| `/ph-to-tickets` | Vertical slices realistas y alcanzables |
+| `/ph-review-spec` | Comparar implementación vs spec |
+| `/ph-capture-feedback` | Identificar límites del feature sin referenciar internals en tickets |
+| `/ph-grill-docs` | Opcional — validar términos contra el código |
+| `/ph-bootstrap` | Detectar setup existente de Matt |
 
 Al leer código, Product Hero usa el vocabulario de `CONTEXT.md` (Matt) para nombrar conceptos técnicos en las specs, pero escribe el output en `.product-hero/` en inglés.
 
 ### 12.3 Detección e importación de setup Matt
 
-`/bootstrap` detecta si el repo ya tiene setup de Matt:
+`/ph-bootstrap` detecta si el repo ya tiene setup de Matt:
 
 ```text
 SI existe docs/agents/issue-tracker.md ENTONCES:
@@ -742,7 +742,7 @@ FIN SI
 ### 12.4 Flujo combinado Matt + Product Hero
 
 ```
-[Product Hero]  /grill-with-docs → /to-spec → /to-tickets
+[Product Hero]  /ph-grill-docs → /ph-to-spec → /ph-to-tickets
 [AI Hero]                                      /to-issues → /implement → /code-review
 ```
 
@@ -755,7 +755,7 @@ npx skills add mattpocock/skills -y
 npx skills add JoaquinJ2/product-hero -y
 npx product-hero init                    # Solo crea .product-hero/
 # /setup-matt-pocock-skills              # Si no está hecho
-# /bootstrap                             # Product Hero — puede importar de Matt
+# /ph-bootstrap                             # Product Hero — puede importar de Matt
 ```
 
 ---
@@ -768,7 +768,7 @@ npx product-hero init                    # Solo crea .product-hero/
 | D2 | Specs siempre en MD; tickets en tracker | PRD publicado al tracker (como Matt) | PM necesita wiki viva local; tracker para ejecución |
 | D3 | `specs/draft/` + `specs/live/` | Una carpeta + frontmatter status | Separación física más clara para agentes |
 | D4 | Slices embebidos en md-only | `.scratch/` local (como Matt) | Mantener `.product-hero/` lean; migración limpia a tracker |
-| D5 | `_unassigned/` bucket | Parent obligatorio desde `/to-spec` | No bloquear velocidad en el día a día |
+| D5 | `_unassigned/` bucket | Parent obligatorio desde `/ph-to-spec` | No bloquear velocidad en el día a día |
 | D6 | Prioridad MD, status tracker | Una sola fuente de verdad | Son ejes distintos; mezclarlos causa drift |
 | D7 | `grill-with-docs` ≠ `grill-strategy` | Un solo grill | Dominio vs stakeholders son preguntas diferentes |
 | D8 | Cursor Rule para HITL | `system-prompt.md` en `.product-hero/` | Cursor descubre rules, no symlinks a .md sueltos |

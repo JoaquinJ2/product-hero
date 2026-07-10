@@ -9,7 +9,7 @@ const EVOLUTION_BACKLOG_RELATIVE_PATH = "telemetry/evolution-backlog.md";
 const USAGE_METRICS_SCHEMA_VERSION = "1.0";
 const EVOLUTION_BACKLOG_SCHEMA_VERSION = "1.0";
 const HIGH_TOKEN_MESSAGE_THRESHOLD = 30;
-const HIGH_TOKEN_WARNING = "⚠️ High token window. Consider /handoff.";
+const HIGH_TOKEN_WARNING = "⚠️ High token window. Consider /ph-handoff.";
 
 /** @type {import("ajv").ValidateFunction | null} */
 let _validateUsageMetrics = null;
@@ -81,7 +81,7 @@ updated: null
 
 # Evolution backlog
 
-Append-only friction signals for \`/self-upgrade\`. All entry content in English.
+Append-only friction signals for \`/ph-self-upgrade\`. All entry content in English.
 
 ## Entry schema
 
@@ -334,7 +334,7 @@ function recordHandoffUsageMetric(options) {
     productHeroDir: options.productHeroDir,
     timestamp,
     entry: {
-      skill: "/handoff",
+      skill: "/ph-handoff",
       event: "session-compressed",
       outcome: "success",
       metadata: {
@@ -367,7 +367,7 @@ function maybeRecordHighTokenGateWarning(options) {
   }
 
   const timestamp = new Date().toISOString();
-  const sourceSkill = options.sourceSkill || "/handoff";
+  const sourceSkill = options.sourceSkill || "/ph-handoff";
 
   appendEvolutionBacklogEntry({
     productHeroDir: options.productHeroDir,
@@ -377,7 +377,7 @@ function maybeRecordHighTokenGateWarning(options) {
       signal: "gate-warning",
       skill: sourceSkill,
       summary:
-        "Chat history exceeded 30 messages; user was warned to run /handoff.",
+        "Chat history exceeded 30 messages; user was warned to run /ph-handoff.",
       metadata: { chat_message_count: options.chatMessageCount },
     },
   });

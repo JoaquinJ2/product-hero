@@ -19,7 +19,34 @@ Use `jira:ACME-142` in spec frontmatter (`tracker_refs`, `tracker_parent`) and r
 
 ## When a skill says "publish to the issue tracker"
 
-Create a Jira issue in the configured project. Present the HITL consent table first; wait for `[Y]`.
+1. Run the **READY-FOR-DEV CHECKLIST** (`buildTicketPublishGate()` in `cli/lib/to-tickets.js`) against the draft spec and codebase exploration notes.
+2. Present the HITL consent table; wait for `[Y]`.
+3. Create a Jira issue in the configured project using the dev-ready ticket body template (see below).
+4. Apply triage labels per `docs/agents/triage-labels.md` — **`ready-for-agent`** only when the publish gate passes; otherwise **`needs-info`**.
+
+## Dev-ready ticket body template
+
+```markdown
+## What to build
+(behavior, not layer-by-layer)
+
+## Code seams (verified)
+- file/class references from codebase exploration
+
+## Acceptance criteria — dev-verifiable
+- [ ] ...
+
+## Acceptance criteria — human QA
+- [ ] ...
+
+## Spec
+.product-hero/specs/draft/...
+
+## Blocked by
+None
+```
+
+Use `buildDevReadyTicketBody()` from `cli/lib/to-tickets.js` when scripting ticket bodies.
 
 ## When a skill says "fetch the relevant ticket"
 

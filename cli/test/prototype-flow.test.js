@@ -127,7 +127,7 @@ describe("buildPrototypeFlowBrief", () => {
     assert.match(brief, /initiative/);
     assert.match(brief, /Canvas/i);
     assert.match(brief, /English/i);
-    assert.match(brief, /\/to-spec/);
+    assert.match(brief, /\/ph-to-spec/);
     assert.doesNotMatch(brief, /\bPRD\b/);
     assert.doesNotMatch(brief, /\bFeature\b/);
   });
@@ -168,7 +168,7 @@ describe("formatPrototypeOutput", () => {
 });
 
 describe("suggestNextSkill", () => {
-  it("routes to /grill-with-docs when vocabulary gaps remain", () => {
+  it("routes to /ph-grill-docs when vocabulary gaps remain", () => {
     const plan = buildFlowPrototypePlan(parseFlowInput(SAMPLE_FLOW_INPUT), {
       initiativeTitle: "Enterprise SSO onboarding",
     });
@@ -179,7 +179,7 @@ describe("suggestNextSkill", () => {
     );
   });
 
-  it("routes to /decision-map when multiple open strategic questions remain", () => {
+  it("routes to /ph-decision-map when multiple open strategic questions remain", () => {
     const plan = buildFlowPrototypePlan(parseFlowInput(SAMPLE_FLOW_INPUT), {
       initiativeTitle: "Enterprise SSO onboarding",
     });
@@ -187,7 +187,7 @@ describe("suggestNextSkill", () => {
     assert.equal(suggestNextSkill(plan), NEXT_SKILL_DECISION_MAP);
   });
 
-  it("routes to /to-spec when the flow is ready to shape", () => {
+  it("routes to /ph-to-spec when the flow is ready to shape", () => {
     const plan = buildFlowPrototypePlan(
       parseFlowInput(
         "1. Admin connects IdP\n2. Admin invites users\n3. User completes first SSO login"

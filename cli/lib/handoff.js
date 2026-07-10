@@ -9,8 +9,8 @@ const {
 
 const SESSION_STATE_RELATIVE_PATH = "telemetry/session-state.json";
 const HIGH_TOKEN_MESSAGE_THRESHOLD = 30;
-const HIGH_TOKEN_WARNING = "⚠️ High token window. Consider /handoff.";
-const NEXT_SKILL_SUGGESTION = "/ask-hero";
+const HIGH_TOKEN_WARNING = "⚠️ High token window. Consider /ph-handoff.";
+const NEXT_SKILL_SUGGESTION = "/ph";
 
 /**
  * @typedef {{
@@ -130,7 +130,7 @@ function writeSessionState(options) {
     maybeRecordHighTokenGateWarning({
       productHeroDir: options.productHeroDir,
       chatMessageCount: state.chat_message_count,
-      sourceSkill: "/handoff",
+      sourceSkill: "/ph-handoff",
     });
   }
 

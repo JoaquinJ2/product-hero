@@ -29,7 +29,7 @@ const {
 } = require("./review-spec");
 const { assertProductHeroWritePath } = require("./glossary");
 
-const NEXT_SKILL_AFTER_SHIP = "/to-gtm";
+const NEXT_SKILL_AFTER_SHIP = "/ph-to-gtm";
 
 /**
  * @param {string} draftRelativePath
@@ -44,7 +44,7 @@ function assertParentAssigned(draftRelativePath, draftContent) {
     parentSlug === UNASSIGNED_BUCKET
   ) {
     throw new Error(
-      "Cannot ship: parent unit is unassigned. Assign a parent via /to-spec before running /ship-spec."
+      "Cannot ship: parent unit is unassigned. Assign a parent via /ph-to-spec before running /ph-ship-spec."
     );
   }
 }
@@ -67,7 +67,7 @@ function assertReviewGatePassed(options) {
   }
 
   throw new Error(
-    "Successful /review-spec is required before /ship-spec. Provide reviewSummary or reviewFindings from a passing review."
+    "Successful /ph-review-spec is required before /ph-ship-spec. Provide reviewSummary or reviewFindings from a passing review."
   );
 }
 
@@ -284,7 +284,7 @@ function buildTrackerShipHitlPlan(config, trackerRefs) {
   return {
     requiresHitl: true,
     summary: interpolate(
-      "Connected tracker ({{issue_tracker.provider}}) status changes require explicit HITL before /ship-spec mutates external issues.",
+      "Connected tracker ({{issue_tracker.provider}}) status changes require explicit HITL before /ph-ship-spec mutates external issues.",
       config
     ),
     consentTable: buildHitlConsentTable({
@@ -314,10 +314,10 @@ function buildShipSpecBrief(config, context) {
     `Promote \`${context.draftSpecPath}\` to live, create an immutable PDR (${strategicDecision}), and move the roadmap entry Now → Shipped.`,
     "",
     "Prerequisites:",
-    "- `/review-spec` must pass with no gaps or unresolved deviations.",
+    "- `/ph-review-spec` must pass with no gaps or unresolved deviations.",
     `- Parent ${parentUnit} must be assigned (not \`${UNASSIGNED_BUCKET}/\`).`,
     "",
-    "After promotion, run `/to-gtm` for launch materials.",
+    "After promotion, run `/ph-to-gtm` for launch materials.",
     "Present tracker status HITL consent before closing external issues.",
     "",
   ].join("\n");
@@ -351,7 +351,7 @@ function shipSpec(options) {
 
   if (!draft) {
     throw new Error(
-      `No draft spec found for delivery unit: ${toSlug(options.deliveryUnit)}. Run /to-spec first.`
+      `No draft spec found for delivery unit: ${toSlug(options.deliveryUnit)}. Run /ph-to-spec first.`
     );
   }
 

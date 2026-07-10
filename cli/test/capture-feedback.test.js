@@ -75,7 +75,7 @@ function mdOnlyConfig() {
 const SAMPLE_BUG = {
   title: "SSO redirect fails after idle timeout",
   whatHappened:
-    "applyPatch() throws on line 42 in cli/lib/sync.js when the enterprise admin returns after lunch.",
+    "applyPatch() throws on line 42 in cli/lib/ph-sync.js when the enterprise admin returns after lunch.",
   whatExpected: "The enterprise admin should land on the dashboard after IdP re-authentication.",
   stepsToReproduce: [
     "Sign in via IdP as an enterprise admin",
@@ -106,7 +106,7 @@ describe("stripImplementationInternals", () => {
   it("removes file paths, line numbers, and function calls from user-facing text", () => {
     const sanitized = stripImplementationInternals(SAMPLE_BUG.whatHappened);
 
-    assert.doesNotMatch(sanitized, /cli\/lib\/sync\.js/);
+    assert.doesNotMatch(sanitized, /cli\/lib\/ph-sync\.js/);
     assert.doesNotMatch(sanitized, /line 42/);
     assert.doesNotMatch(sanitized, /applyPatch\(\)/);
     assert.match(sanitized, /enterprise admin/i);
@@ -155,20 +155,20 @@ describe("buildFeedbackItemUserFacingBody", () => {
     assert.match(body, /## What happened/);
     assert.match(body, /## What I expected/);
     assert.match(body, /## Steps to reproduce/);
-    assert.doesNotMatch(body, /cli\/lib\/sync\.js/);
+    assert.doesNotMatch(body, /cli\/lib\/ph-sync\.js/);
     assert.doesNotMatch(body, /applyPatch\(\)/);
     assert.match(body, /enterprise admin/i);
   });
 });
 
 describe("buildSynthesisInputNotes", () => {
-  it("outputs structured English notes for future /synthesis", () => {
+  it("outputs structured English notes for future /ph-synthesis", () => {
     const notes = buildSynthesisInputNotes(saasConfig(), [SAMPLE_OPPORTUNITY], {
       capturedAt: "2026-07-09",
     });
 
     assert.match(notes, /# Feedback capture notes/);
-    assert.match(notes, /future `\/synthesis`/);
+    assert.match(notes, /future `\/ph-synthesis`/);
     assert.match(notes, /Bulk invite from CSV/);
     assert.match(notes, /opportunity/i);
     assert.match(notes, /customer/);
@@ -185,7 +185,7 @@ describe("buildTrackerBugHitlPlan", () => {
     assert.match(plan.consentTable, /Awaiting explicit consent/);
     assert.match(plan.consentTable, /Create bug issue/);
     assert.match(plan.consentTable, /SSO redirect fails after idle timeout/);
-    assert.doesNotMatch(plan.consentTable, /cli\/lib\/sync\.js/);
+    assert.doesNotMatch(plan.consentTable, /cli\/lib\/ph-sync\.js/);
   });
 });
 
@@ -197,7 +197,7 @@ describe("buildCaptureFeedbackBrief", () => {
     assert.match(brief, /No pre-existing spec is required/i);
     assert.match(brief, /English/i);
     assert.match(brief, /feature/);
-    assert.match(brief, /synthesis/i);
+    assert.match(brief, /ph-synthesis/i);
     assert.match(brief, /HITL/i);
   });
 });

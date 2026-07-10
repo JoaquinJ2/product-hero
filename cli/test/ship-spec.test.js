@@ -98,7 +98,7 @@ describe("assertReviewGatePassed", () => {
         assertReviewGatePassed({
           reviewSummary: summarizeSpecReview([{ status: "gap" }]),
         }),
-      /review-spec/i
+      /ph-review-spec/i
     );
   });
 
@@ -229,10 +229,10 @@ describe("buildShipSpecBrief", () => {
       draftSpecPath: "specs/draft/acme-corp/login-sso.md",
     });
 
-    assert.match(brief, /review-spec/i);
+    assert.match(brief, /ph-review-spec/i);
     assert.match(brief, /draft.*live/i);
     assert.match(brief, /product decision record/i);
-    assert.match(brief, /\/to-gtm/);
+    assert.match(brief, /\/ph-to-gtm/);
     assert.doesNotMatch(brief, /\bFeature\b/);
   });
 });
@@ -339,7 +339,7 @@ describe("shipSpec", () => {
           closureRationale: "Should not ship.",
           reviewSummary: summarizeSpecReview([{ status: "gap" }]),
         }),
-      /review-spec/i
+      /ph-review-spec/i
     );
   });
 });

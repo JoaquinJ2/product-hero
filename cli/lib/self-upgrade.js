@@ -15,7 +15,7 @@ const {
 } = require("./telemetry");
 
 const TELEMETRY_BACKUPS_RELATIVE_PATH = "telemetry/backups/";
-const NEXT_SKILL_ROLLBACK = "/rollback";
+const NEXT_SKILL_ROLLBACK = "/ph-rollback";
 const CANVAS_MIN_ITEMS_FOR_SELF_UPGRADE = 3;
 
 /** @type {readonly string[]} */
@@ -252,7 +252,7 @@ function buildProposalForCluster(cluster, skillsRoot) {
   let targetSkill = cluster.skill;
 
   if (targetSkill === "precondition-gate" || signalSet.includes("gate-warning")) {
-    targetSkill = "/handoff";
+    targetSkill = "/ph-handoff";
   }
 
   const skillRelativePath = resolveSkillRelativePath(targetSkill, skillsRoot);
@@ -265,30 +265,30 @@ function buildProposalForCluster(cluster, skillsRoot) {
     .replace(/[^\w-]+/g, "-")
     .toLowerCase();
 
-  if (targetSkill === "/sync" || signalSet.includes("drift-detected")) {
+  if (targetSkill === "/ph-sync" || signalSet.includes("drift-detected")) {
     return {
       id,
-      skill: "/sync",
+      skill: "/ph-sync",
       skillRelativePath,
       frictionCount,
-      rationale: `Repeated friction (${frictionCount}) suggests clearer drift follow-up in the /sync prompt.`,
+      rationale: `Repeated friction (${frictionCount}) suggests clearer drift follow-up in the /ph-sync prompt.`,
       patchType: "append",
       appendText:
-        "## Drift follow-up\n\nWhen drift is detected repeatedly, recommend `/prioritize` after `/sync` and summarize the top mismatches in English.",
+        "## Drift follow-up\n\nWhen drift is detected repeatedly, recommend `/ph-prioritize` after `/ph-sync` and summarize the top mismatches in English.",
     };
   }
 
-  if (targetSkill === "/handoff") {
+  if (targetSkill === "/ph-handoff") {
     return {
       id,
-      skill: "/handoff",
+      skill: "/ph-handoff",
       skillRelativePath,
       frictionCount,
       rationale:
-        "High-token gate warnings indicate users need earlier `/handoff` guidance in the prompt.",
+        "High-token gate warnings indicate users need earlier `/ph-handoff` guidance in the prompt.",
       patchType: "append",
       appendText:
-        "## Token window\n\nWhen chat history is long, proactively offer `/handoff` before continuing lengthy upkeep work.",
+        "## Token window\n\nWhen chat history is long, proactively offer `/ph-handoff` before continuing lengthy upkeep work.",
     };
   }
 
@@ -594,7 +594,7 @@ function buildSelfUpgradeBrief(config) {
     "- Present diff summary and HITL consent table",
     "",
     "On `[Y]`, patch installed `SKILL.md` files only — never Matt paths.",
-    "If behavior degrades after upgrade, recommend `/rollback`.",
+    "If behavior degrades after upgrade, recommend `/ph-rollback`.",
   ].join("\n");
 }
 

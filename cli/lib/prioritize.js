@@ -6,7 +6,7 @@ const { defaultPrioritizationFramework } = require("./bootstrap");
 const { CONTEXT_DIR } = require("./context");
 const { assertProductHeroWritePath } = require("./glossary");
 
-const NEXT_SKILL_AFTER_PRIORITIZE = "/sync";
+const NEXT_SKILL_AFTER_PRIORITIZE = "/ph-sync";
 const FRAMEWORK_RICE = "rice";
 const FRAMEWORK_MOSCOW = "moscow";
 

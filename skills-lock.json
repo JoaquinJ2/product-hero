@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "skills": {
+    "ph": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph/SKILL.md",
+      "computedHash": "9ee5cda29e32ce2bb3064dfccb33437d26bda68e0a0879804e980aae3793818d"
+    },
+    "ph-backlog-health": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-backlog-health/SKILL.md",
+      "computedHash": "9ecb12d9d02fe055209eaf6c33d80e53fbf7bb29b6a8ff1ad9336649520ec28e"
+    },
+    "ph-bootstrap": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/setup/ph-bootstrap/SKILL.md",
+      "computedHash": "83d6bfbb33ac8a159d81a80f65ac1f7a6c01e5471f27bfc1790b5939bfd48a29"
+    },
+    "ph-capture-feedback": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-capture-feedback/SKILL.md",
+      "computedHash": "06d130c9060c27ce672fdf5f7323a9708f89d298858700bbac490da254c99d57"
+    },
+    "ph-decision-map": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/shaping/ph-decision-map/SKILL.md",
+      "computedHash": "191573527de18bc2070e1b3b64e97474725fa351a94f853874ab6c2dbfb8835d"
+    },
+    "ph-domain-modeling": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/ph-domain-modeling/SKILL.md",
+      "computedHash": "52b7ec161d6b7f7a89aa690ca471525e26ab11e194986ebab133f381f35a6ee7"
+    },
+    "ph-escalate": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-escalate/SKILL.md",
+      "computedHash": "d5a5f05a4ddcd0b0f8d19e5025b1f93939ba5f7e433e18f542ab32d83c0ed7dc"
+    },
+    "ph-grill-strategy": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/shaping/ph-grill-strategy/SKILL.md",
+      "computedHash": "6b076c546e45780dd94741ebab10bd2467bb93932ef409ace27fdb9b135892de"
+    },
+    "ph-grill-docs": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/shaping/ph-grill-docs/SKILL.md",
+      "computedHash": "8f5cba8a713d6f71d80f9a9e346bf9ee2760cfc2df9449410089478e146bb0c4"
+    },
+    "ph-handoff": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-handoff/SKILL.md",
+      "computedHash": "4ba8171c7520fdf335882ed534eb389d61ef7d82c18342aaf56d18abb143ab3f"
+    },
+    "ph-prioritize": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-prioritize/SKILL.md",
+      "computedHash": "ae5a7c39e3ea989075391ca4596f5d6aa48e062e4ee1cbbe5ce0b8b592e36793"
+    },
+    "ph-prototype-flow": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/shaping/ph-prototype-flow/SKILL.md",
+      "computedHash": "0dcb62c23e600570ab21a0724ea0abd88a7f184c1006cad33fd22ee51328df6b"
+    },
+    "ph-review-spec": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-review-spec/SKILL.md",
+      "computedHash": "69dc988d2acaf8bc29248e99c25015fe885ccbd1416de2623acde4a86360abb1"
+    },
+    "ph-rollback": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-rollback/SKILL.md",
+      "computedHash": "0bfd1d790e9f0953c84e7b405394c9d88e931f25128fc8e6ab4e5bd56cacecd0"
+    },
+    "ph-self-upgrade": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-self-upgrade/SKILL.md",
+      "computedHash": "96fcf4bd7e097eb766b6c39c322ed660405f4dac3bde473707b5a46e1090f04a"
+    },
+    "ph-setup-product": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/setup/ph-setup-product/SKILL.md",
+      "computedHash": "42b1f0d91b14c05580fc323e92c9d5ddf4dff9df10064d3a2f1429f8fe48c269"
+    },
+    "ph-setup-tracker": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/setup/ph-setup-tracker/SKILL.md",
+      "computedHash": "1069e3024eb5ee79a4adf4cd36dee3d635ba65f15909829c5291098685355ffd"
+    },
+    "ph-ship-spec": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-ship-spec/SKILL.md",
+      "computedHash": "5342a7e9adab66b8076003ec7890f510ebe1694e45abce0fd18831d07627755f"
+    },
+    "ph-sync": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-sync/SKILL.md",
+      "computedHash": "292ade7383e3017a8a66771a562e02f063ffe3b84294b9c654aba17dd39dcf03"
+    },
+    "ph-synthesis": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-synthesis/SKILL.md",
+      "computedHash": "e3381425e87251f1f9e0597491a6acc14adae5fbab194e7290bd5f4db9c56fe5"
+    },
+    "ph-to-gtm": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-to-gtm/SKILL.md",
+      "computedHash": "ad755a2c6835b38ac37515287cd4307d8fcdbf1abcbfce55d3d7ce44658149a9"
+    },
+    "ph-to-spec": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/main-flow/ph-to-spec/SKILL.md",
+      "computedHash": "c2df4db12d30b05fd11412636a09be77206e9741be174757167e46c298dc6db2"
+    },
+    "ph-to-tickets": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/main-flow/ph-to-tickets/SKILL.md",
+      "computedHash": "159546c709610fa67b96bff212ca0a964bfe19c76b662b0034db2a8d17d8793b"
+    },
+    "ph-triage": {
+      "source": "JoaquinJ2/product-hero",
+      "sourceType": "github",
+      "skillPath": "skills/upkeep/ph-triage/SKILL.md",
+      "computedHash": "70fb72f40c095f25458f784cc3a2d33083e05ec9629bed155ac1ef393863f220"
+    }
+  }
+}

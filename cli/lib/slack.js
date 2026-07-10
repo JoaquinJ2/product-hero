@@ -136,7 +136,7 @@ function buildSlackReadPlan(config, options = {}) {
     provider: "slack",
     readOnly: true,
     summary: interpolate(
-      "Connected Slack workspace is read-only for /escalate unless the user approves alert posts via HITL.",
+      "Connected Slack workspace is read-only for /ph-escalate unless the user approves alert posts via HITL.",
       config
     ),
     commands,

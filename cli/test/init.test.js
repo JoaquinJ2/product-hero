@@ -162,7 +162,7 @@ describe("product-hero init", () => {
 
     const output = runInit(repo);
 
-    assert.match(output, /bootstrap/i);
+    assert.match(output, /ph-bootstrap/i);
     assert.match(output, /import/i);
   });
 

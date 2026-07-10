@@ -288,7 +288,7 @@ function buildRollbackHitlPlan(options) {
           ticketId: options.skillRelativePath,
           proposedChange: `Restore ${options.skillName} from backup ${options.timestamp}`,
           strategicReason:
-            "Revert degraded prompt behavior after `/self-upgrade` by restoring a known-good snapshot.",
+            "Revert degraded prompt behavior after `/ph-self-upgrade` by restoring a known-good snapshot.",
         },
       ],
     }),
@@ -365,7 +365,7 @@ function buildRollbackBrief(config) {
     "# Rollback",
     "",
     interpolate(
-      "Restore a prior installed {{core_entities.delivery_unit}} skill prompt from `telemetry/backups/` when `/self-upgrade` degraded behavior.",
+      "Restore a prior installed {{core_entities.delivery_unit}} skill prompt from `telemetry/backups/` when `/ph-self-upgrade` degraded behavior.",
       config
     ),
     "",

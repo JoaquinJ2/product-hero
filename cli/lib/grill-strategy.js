@@ -6,8 +6,8 @@ const { CONTEXT_DIR } = require("./context");
 const VERDICT_BLOCKER = "blocker";
 const VERDICT_TRADE_OFF = "trade-off";
 const VERDICT_PASS = "pass";
-const NEXT_SKILL_WHEN_CLEAR = "/to-spec";
-const NEXT_SKILL_WHEN_BLOCKED = "/decision-map";
+const NEXT_SKILL_WHEN_CLEAR = "/ph-to-spec";
+const NEXT_SKILL_WHEN_BLOCKED = "/ph-decision-map";
 
 /** @type {readonly { id: string, title: string, heading: string, focus: string, promptTemplate: string }[]} */
 const STRATEGY_PERSONAS = Object.freeze([
@@ -178,7 +178,7 @@ function buildSpecInputsSection(specInputs) {
   }
 
   return [
-    "## Spec inputs for /to-spec",
+    "## Spec inputs for /ph-to-spec",
     `Problem statement seed: ${specInputs.problemStatement.trim()}`,
     "",
     "Out-of-scope seed:",

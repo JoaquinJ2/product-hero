@@ -11,7 +11,7 @@ const {
   detectVipSignalsInText,
 } = require("./vip-context");
 
-const NEXT_SKILL_AFTER_TRIAGE = "/sync";
+const NEXT_SKILL_AFTER_TRIAGE = "/ph-sync";
 const TRIAGE_LABELS_DOC_REL = "docs/agents/triage-labels.md";
 const CANVAS_MIN_ITEMS_FOR_TRIAGE = 3;
 
@@ -469,7 +469,7 @@ function buildTrackerInboxReadPlan(repoRoot, config) {
   }
 
   const readOnlySummary = interpolate(
-    "Connected tracker ({{issue_tracker.provider}}) is read-only for /triage. Never add or remove labels without explicit HITL [Y].",
+    "Connected tracker ({{issue_tracker.provider}}) is read-only for /ph-triage. Never add or remove labels without explicit HITL [Y].",
     config
   );
 

@@ -5,12 +5,16 @@ const {
   rmSync,
   writeFileSync,
   mkdirSync,
+  readFileSync,
 } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 const {
   readTrackerSetupState,
   loadTrackerTemplate,
+  loadStaticAgentTemplate,
+  readAgentDocsState,
+  writeMissingAgentDocs,
   buildIssueTrackerConfig,
   defaultAgentsIssueTrackerSummary,
   SUPPORTED_TRACKER_PROVIDERS,
@@ -76,5 +80,95 @@ describe("defaultAgentsIssueTrackerSummary", () => {
     const summary = defaultAgentsIssueTrackerSummary("github");
     assert.match(summary, /GitHub Issues/);
     assert.match(summary, /not a triage surface/);
+  });
+});
+
+describe("readAgentDocsState", () => {
+  let repoRoot;
+
+  before(() => {
+    repoRoot = mkdtempSync(join(tmpdir(), "product-hero-agent-docs-"));
+    mkdirSync(join(repoRoot, "docs", "agents"), { recursive: true });
+    writeFileSync(
+      join(repoRoot, "docs", "agents", "issue-tracker.md"),
+      "# Issue tracker: Jira\n",
+      "utf8"
+    );
+  });
+
+  after(() => {
+    rmSync(repoRoot, { recursive: true, force: true });
+  });
+
+  it("reports missing triage-labels and domain-pm without overwriting existing tracker doc", () => {
+    const state = readAgentDocsState(repoRoot);
+    assert.equal(state.issueTracker, true);
+    assert.equal(state.triageLabels, false);
+    assert.equal(state.domainPm, false);
+    assert.deepEqual(state.missing, ["triage-labels.md", "domain-pm.md"]);
+  });
+});
+
+describe("loadStaticAgentTemplate", () => {
+  it("loads triage-labels template with workspace substitution", () => {
+    const content = loadStaticAgentTemplate("triageLabels", { workspace_id: "WSK" });
+    assert.match(content, /WSK/);
+    assert.match(content, /ready-for-agent/);
+    assert.match(content, /prs-triage/);
+  });
+
+  it("loads domain-pm template", () => {
+    const content = loadStaticAgentTemplate("domainPm");
+    assert.match(content, /\.product-hero\/CONTEXT\.md/);
+    assert.match(content, /Read-only/);
+  });
+});
+
+describe("writeMissingAgentDocs", () => {
+  let repoRoot;
+
+  before(() => {
+    repoRoot = mkdtempSync(join(tmpdir(), "product-hero-write-agent-docs-"));
+  });
+
+  after(() => {
+    rmSync(repoRoot, { recursive: true, force: true });
+  });
+
+  it("requires explicit HITL approval", () => {
+    assert.throws(
+      () => writeMissingAgentDocs(repoRoot, { provider: "jira", workspaceId: "WSK" }),
+      /Explicit \[Y\] consent required/
+    );
+  });
+
+  it("writes triage-labels and domain-pm without overwriting existing issue-tracker.md", () => {
+    mkdirSync(join(repoRoot, "docs", "agents"), { recursive: true });
+    writeFileSync(
+      join(repoRoot, "docs", "agents", "issue-tracker.md"),
+      "# Issue tracker: Jira\n\nExisting tracker rules.\n",
+      "utf8"
+    );
+
+    const result = writeMissingAgentDocs(repoRoot, {
+      provider: "jira",
+      workspaceId: "WSK",
+      approved: true,
+    });
+
+    assert.deepEqual(result.written, ["triage-labels.md", "domain-pm.md"]);
+    assert.deepEqual(result.skipped, ["issue-tracker.md"]);
+    assert.match(
+      readFileSync(join(repoRoot, "docs", "agents", "triage-labels.md"), "utf8"),
+      /WSK/
+    );
+    assert.match(
+      readFileSync(join(repoRoot, "docs", "agents", "domain-pm.md"), "utf8"),
+      /PM domain context/
+    );
+    assert.match(
+      readFileSync(join(repoRoot, "docs", "agents", "issue-tracker.md"), "utf8"),
+      /Existing tracker rules/
+    );
   });
 });

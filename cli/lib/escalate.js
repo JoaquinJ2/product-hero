@@ -17,8 +17,8 @@ const {
   getSlackMonitoringConfig,
 } = require("./slack");
 
-const NEXT_SKILL_HANDOFF = "/handoff";
-const NEXT_SKILL_TRIAGE = "/triage";
+const NEXT_SKILL_HANDOFF = "/ph-handoff";
+const NEXT_SKILL_TRIAGE = "/ph-triage";
 const CANVAS_MIN_ITEMS_FOR_ESCALATE = 3;
 
 const ESCALATION_URGENCY = Object.freeze({

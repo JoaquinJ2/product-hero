@@ -12,7 +12,7 @@ const { defaultCreateLinearIssue } = require("./linear");
 const ROUTE_SYNTHESIS = "synthesis-input";
 const ROUTE_TRACKER_BUG = "tracker-bug";
 
-const NEXT_SKILL_AFTER_CAPTURE = "/handoff";
+const NEXT_SKILL_AFTER_CAPTURE = "/ph-handoff";
 
 /**
  * @typedef {{
@@ -96,6 +96,7 @@ function buildCaptureFeedbackBrief(config) {
     "- Use `buildFeedbackItemUserFacingBody()` for durable bug descriptions.",
     "- Present `buildTrackerBugHitlPlan()` before creating tracker issues.",
     "- Accumulate `buildSynthesisInputNotes()` for opportunities and md-only mode.",
+    "- Route broader signals to `/ph-synthesis` when enough unstructured input accumulates.",
     "",
     `Vocabulary: {{core_entities.delivery_unit}} / {{core_entities.parent_unit}}.`,
     "",
@@ -228,7 +229,7 @@ function buildSynthesisInputNotes(config, items, options = {}) {
   return [
     "# Feedback capture notes",
     "",
-    "Structured input for future `/synthesis`. Written in English.",
+    "Structured input for future `/ph-synthesis`. Written in English.",
     "",
     "## Session",
     `- Captured: ${capturedAt}`,
@@ -240,7 +241,7 @@ function buildSynthesisInputNotes(config, items, options = {}) {
     ...itemSections,
     "",
     "## Recommended next step",
-    "When enough unstructured signal accumulates, run `/synthesis` (v2) to cluster opportunities and update personas.",
+    "When enough unstructured signal accumulates, run `/ph-synthesis` (v2) to cluster opportunities and update personas.",
     "",
   ].join("\n");
 }

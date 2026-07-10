@@ -39,13 +39,13 @@ function sampleConfig() {
 
 function sampleSkillsRoot(root, content) {
   const skillsRoot = join(root, "skills");
-  const handoffSkill = join(skillsRoot, "upkeep", "handoff", "SKILL.md");
+  const handoffSkill = join(skillsRoot, "upkeep", "ph-handoff", "SKILL.md");
   mkdirSync(dirname(handoffSkill), { recursive: true });
   writeFileSync(
     handoffSkill,
     content ||
       `---
-name: handoff
+name: ph-handoff
 description: Session handoff skill.
 ---
 
@@ -61,7 +61,7 @@ function seedBackup(productHeroDir, skillsRoot, timestamp, skillContent) {
   writeSkillBackups({
     productHeroDir,
     skillsRoot,
-    skillRelativePaths: ["upkeep/handoff/SKILL.md"],
+    skillRelativePaths: ["upkeep/ph-handoff/SKILL.md"],
     timestamp,
   });
 
@@ -73,7 +73,7 @@ function seedBackup(productHeroDir, skillsRoot, timestamp, skillContent) {
         "backups",
         timestamp,
         "upkeep",
-        "handoff",
+        "ph-handoff",
         "SKILL.md"
       ),
       skillContent
@@ -83,8 +83,8 @@ function seedBackup(productHeroDir, skillsRoot, timestamp, skillContent) {
 
 describe("deriveSkillName", () => {
   it("derives slash skill names from backup relative paths", () => {
-    assert.equal(deriveSkillName("upkeep/handoff/SKILL.md"), "/handoff");
-    assert.equal(deriveSkillName("main-flow/to-spec/SKILL.md"), "/to-spec");
+    assert.equal(deriveSkillName("upkeep/ph-handoff/SKILL.md"), "/ph-handoff");
+    assert.equal(deriveSkillName("main-flow/ph-to-spec/SKILL.md"), "/ph-to-spec");
   });
 });
 
@@ -109,7 +109,7 @@ describe("listAvailableBackups", () => {
 
     assert.equal(backups.length, 1);
     assert.equal(backups[0].timestamp, "2026-07-10T10-00-00Z");
-    assert.equal(backups[0].skills[0].skillName, "/handoff");
+    assert.equal(backups[0].skills[0].skillName, "/ph-handoff");
     assert.match(backups[0].summary, /1 skill file/i);
   });
 
@@ -124,7 +124,7 @@ describe("listAvailableBackups", () => {
     const productHeroDir = join(tempDir, "seeded", ".product-hero");
     const timestamp = "2026-07-09T08-00-00Z";
     const backupDir = join(productHeroDir, "telemetry", "backups", timestamp);
-    const backupSkill = join(backupDir, "upkeep", "handoff", "SKILL.md");
+    const backupSkill = join(backupDir, "upkeep", "ph-handoff", "SKILL.md");
 
     mkdirSync(dirname(backupSkill), { recursive: true });
     writeFileSync(
@@ -139,8 +139,8 @@ describe("listAvailableBackups", () => {
           skills_root: "/tmp/skills",
           files: [
             {
-              skillRelativePath: "upkeep/handoff/SKILL.md",
-              backupRelativePath: `${TELEMETRY_BACKUPS_RELATIVE_PATH}${timestamp}/upkeep/handoff/SKILL.md`,
+              skillRelativePath: "upkeep/ph-handoff/SKILL.md",
+              backupRelativePath: `${TELEMETRY_BACKUPS_RELATIVE_PATH}${timestamp}/upkeep/ph-handoff/SKILL.md`,
             },
           ],
         },
@@ -153,19 +153,19 @@ describe("listAvailableBackups", () => {
 
     assert.equal(backups.length, 1);
     assert.equal(backups[0].timestamp, timestamp);
-    assert.match(backups[0].skills[0].summary, /handoff/i);
+    assert.match(backups[0].skills[0].summary, /ph-handoff/i);
   });
 });
 
 describe("buildRestoreDiffPreview", () => {
   it("previews diff between backup and current installed skill file", () => {
     const diff = buildRestoreDiffPreview({
-      skillRelativePath: "upkeep/handoff/SKILL.md",
+      skillRelativePath: "upkeep/ph-handoff/SKILL.md",
       backupContent: "# Handoff\n\nGood prompt from backup.\n",
       currentContent: "# Handoff\n\nCorrupted prompt after self-upgrade.\n",
     });
 
-    assert.match(diff, /upkeep\/handoff\/SKILL\.md/);
+    assert.match(diff, /upkeep\/ph-handoff\/SKILL\.md/);
     assert.match(diff, /Good prompt from backup/);
     assert.match(diff, /Corrupted prompt after self-upgrade/);
     assert.match(diff, /^[-+]/m);
@@ -176,14 +176,14 @@ describe("buildRollbackHitlPlan", () => {
   it("builds HITL consent rows before restoring from backup", () => {
     const plan = buildRollbackHitlPlan({
       timestamp: "2026-07-10T10-00-00Z",
-      skillRelativePath: "upkeep/handoff/SKILL.md",
-      skillName: "/handoff",
+      skillRelativePath: "upkeep/ph-handoff/SKILL.md",
+      skillName: "/ph-handoff",
       diffPreview: "diff preview",
     });
 
     assert.equal(plan.requiresHitl, true);
     assert.match(plan.consentTable, /Awaiting explicit consent/i);
-    assert.match(plan.consentTable, /upkeep\/handoff\/SKILL\.md/);
+    assert.match(plan.consentTable, /upkeep\/ph-handoff\/SKILL\.md/);
     assert.match(plan.consentTable, /2026-07-10T10-00-00Z/);
     assert.match(plan.diffPreview, /diff preview/);
   });
@@ -214,12 +214,12 @@ describe("recordRollbackRestore", () => {
       productHeroDir,
       skillsRoot,
       timestamp,
-      skillRelativePath: "upkeep/handoff/SKILL.md",
+      skillRelativePath: "upkeep/ph-handoff/SKILL.md",
     });
 
     assert.equal(result.restored, true);
     assert.equal(
-      readFileSync(join(skillsRoot, "upkeep", "handoff", "SKILL.md"), "utf8"),
+      readFileSync(join(skillsRoot, "upkeep", "ph-handoff", "SKILL.md"), "utf8"),
       goodContent
     );
     assert.match(result.confirmation, /successfully/i);
@@ -233,7 +233,7 @@ describe("recordRollbackRestore", () => {
           productHeroDir: join(tempDir, "reject", ".product-hero"),
           skillsRoot: sampleSkillsRoot(join(tempDir, "reject")),
           timestamp: "2026-07-10T10-00-00Z",
-          skillRelativePath: "upkeep/handoff/SKILL.md",
+          skillRelativePath: "upkeep/ph-handoff/SKILL.md",
         }),
       /Explicit \[Y\] consent required/
     );
@@ -261,9 +261,9 @@ describe("buildBackupListMarkdown and summarizeBackup", () => {
         timestamp: "2026-07-10T10-00-00Z",
         files: [
           {
-            skillRelativePath: "upkeep/handoff/SKILL.md",
+            skillRelativePath: "upkeep/ph-handoff/SKILL.md",
             backupRelativePath:
-              "telemetry/backups/2026-07-10T10-00-00Z/upkeep/handoff/SKILL.md",
+              "telemetry/backups/2026-07-10T10-00-00Z/upkeep/ph-handoff/SKILL.md",
           },
         ],
       },
@@ -272,7 +272,7 @@ describe("buildBackupListMarkdown and summarizeBackup", () => {
 
     assert.equal(listing.skillCount, 1);
     assert.match(buildBackupListMarkdown([listing]), /Rollback backup inventory/i);
-    assert.match(buildBackupListMarkdown([listing]), /\/handoff/);
+    assert.match(buildBackupListMarkdown([listing]), /\/ph-handoff/);
   });
 });
 
@@ -282,7 +282,7 @@ describe("buildRollbackBrief", () => {
 
     assert.match(brief, /telemetry\/backups/i);
     assert.match(brief, /HITL/i);
-    assert.match(brief, /self-upgrade/i);
+    assert.match(brief, /ph-self-upgrade/i);
     assert.match(brief, /feature/i);
   });
 });
@@ -328,7 +328,7 @@ describe("runRollback", () => {
       skillsRoot,
       config: sampleConfig(),
       timestamp,
-      skillRelativePath: "upkeep/handoff/SKILL.md",
+      skillRelativePath: "upkeep/ph-handoff/SKILL.md",
     });
 
     assert.equal(result.requiresSelection, false);

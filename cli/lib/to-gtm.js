@@ -8,7 +8,7 @@ const {
 } = require("./to-spec");
 const { buildHitlConsentTable } = require("./to-tickets");
 
-const NEXT_SKILL_AFTER_GTM = "/handoff";
+const NEXT_SKILL_AFTER_GTM = "/ph-handoff";
 
 /**
  * @param {Record<string, unknown>} config
@@ -98,7 +98,7 @@ function assertLiveSpecReady(specContent) {
   const parsed = parseSpecFrontmatter(specContent);
   if (parsed.status !== "live") {
     throw new Error(
-      "GTM materials require a live spec. Run /ship-spec before /to-gtm."
+      "GTM materials require a live spec. Run /ph-ship-spec before /ph-to-gtm."
     );
   }
 }
@@ -216,7 +216,7 @@ function loadGtmContext(productHeroDir, config, deliveryUnit, options = {}) {
   const live = findLiveSpec(productHeroDir, config, deliveryUnit);
   if (!live) {
     throw new Error(
-      `No live spec found for delivery unit: ${toSlug(deliveryUnit)}. Run /ship-spec first.`
+      `No live spec found for delivery unit: ${toSlug(deliveryUnit)}. Run /ph-ship-spec first.`
     );
   }
 

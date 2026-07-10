@@ -12,9 +12,190 @@ const {
 } = require("./to-spec");
 const { MATT_TRACKER_REL } = require("./issue-tracker");
 
-const NEXT_SKILL_SUGGESTION = "/handoff";
+const NEXT_SKILL_SUGGESTION = "/ph-handoff";
 const VERTICAL_SLICES_MARKER =
   "<!-- md-only mode only. Removed after tracker migration -->";
+
+/** @type {readonly { id: string, label: string }[]} */
+const PUBLISH_GATE_CHECKLIST = Object.freeze([
+  {
+    id: "openQuestions",
+    label: "Draft spec has zero unchecked open questions",
+  },
+  {
+    id: "codebaseExplored",
+    label: "Codebase explored: files, existing tests, shared components named in ticket",
+  },
+  {
+    id: "acceptanceCriteriaSplit",
+    label: "AC split: dev-verifiable vs human QA",
+  },
+  {
+    id: "filterParity",
+    label: "Filter/hook parity documented when detail page uses different pipeline",
+  },
+  {
+    id: "labelsReady",
+    label: "Labels follow docs/agents/triage-labels.md",
+  },
+]);
+
+/**
+ * @param {string} specContent
+ * @returns {boolean}
+ */
+function specHasUncheckedOpenQuestions(specContent) {
+  const sectionMatch = specContent.match(
+    /## Open Questions([\s\S]*?)(?=\n## |\s*$)/i
+  );
+  if (!sectionMatch) {
+    return false;
+  }
+
+  return /- \[ \]/.test(sectionMatch[1]);
+}
+
+/**
+ * @param {{
+ *   openQuestionsResolved: boolean,
+ *   codebaseExplored: boolean,
+ *   acceptanceCriteriaSplit: boolean,
+ *   filterParityDocumented?: boolean,
+ *   filterParityRequired?: boolean,
+ *   labelsDocumentReady?: boolean,
+ *   prsOrigin?: boolean,
+ *   blockers?: string[]
+ * }} input
+ * @returns {{
+ *   readyForDev: boolean,
+ *   checklist: Array<{ id: string, label: string, passed: boolean }>,
+ *   recommendedLabels: string[],
+ *   summaryMarkdown: string,
+ *   blockedReason: string | null
+ * }}
+ */
+function buildTicketPublishGate(input) {
+  const filterRequired = input.filterParityRequired === true;
+  const filterPassed = filterRequired ? input.filterParityDocumented === true : true;
+
+  const checklist = [
+    {
+      id: "openQuestions",
+      label: PUBLISH_GATE_CHECKLIST[0].label,
+      passed: input.openQuestionsResolved === true,
+    },
+    {
+      id: "codebaseExplored",
+      label: PUBLISH_GATE_CHECKLIST[1].label,
+      passed: input.codebaseExplored === true,
+    },
+    {
+      id: "acceptanceCriteriaSplit",
+      label: PUBLISH_GATE_CHECKLIST[2].label,
+      passed: input.acceptanceCriteriaSplit === true,
+    },
+    {
+      id: "filterParity",
+      label: PUBLISH_GATE_CHECKLIST[3].label,
+      passed: filterPassed,
+    },
+    {
+      id: "labelsReady",
+      label: PUBLISH_GATE_CHECKLIST[4].label,
+      passed: input.labelsDocumentReady !== false,
+    },
+  ];
+
+  const readyForDev = checklist.every((item) => item.passed);
+  const recommendedLabels = readyForDev
+    ? input.prsOrigin
+      ? ["ready-for-agent", "prs-triage"]
+      : ["ready-for-agent"]
+    : ["needs-info"];
+
+  const summaryLines = [
+    "## READY-FOR-DEV CHECKLIST",
+    "",
+    ...checklist.map((item) => `- [${item.passed ? "x" : " "}] ${item.label}`),
+    "",
+    readyForDev
+      ? `Recommended labels: ${recommendedLabels.join(", ")}`
+      : "Gate failed — apply **needs-info**; do **not** apply ready-for-agent.",
+  ];
+
+  if (!readyForDev && Array.isArray(input.blockers) && input.blockers.length > 0) {
+    summaryLines.push("", "Blockers:", ...input.blockers.map((item) => `- ${item}`));
+  }
+
+  return {
+    readyForDev,
+    checklist,
+    recommendedLabels,
+    summaryMarkdown: summaryLines.join("\n"),
+    blockedReason: readyForDev
+      ? null
+      : (input.blockers || []).join("; ") || "Publish gate checklist incomplete.",
+  };
+}
+
+/**
+ * @param {{
+ *   whatToBuild: string,
+ *   codeSeams?: string[],
+ *   devCriteria: string[],
+ *   qaCriteria: string[],
+ *   specRelativePath: string,
+ *   blockedBy?: string | null
+ * }} options
+ * @returns {string}
+ */
+function buildDevReadyTicketBody(options) {
+  const lines = ["## What to build", "", options.whatToBuild.trim(), ""];
+
+  if (Array.isArray(options.codeSeams) && options.codeSeams.length > 0) {
+    lines.push("## Code seams (verified)", "");
+    for (const seam of options.codeSeams) {
+      lines.push(`- ${seam.trim()}`);
+    }
+    lines.push("");
+  }
+
+  lines.push("## Acceptance criteria — dev-verifiable", "");
+  for (const criterion of options.devCriteria) {
+    lines.push(`- [ ] ${criterion.trim()}`);
+  }
+
+  lines.push("");
+  lines.push("## Acceptance criteria — human QA", "");
+  for (const criterion of options.qaCriteria) {
+    lines.push(`- [ ] ${criterion.trim()}`);
+  }
+
+  lines.push("");
+  lines.push("## Spec", "");
+  lines.push(options.specRelativePath.trim());
+  lines.push("");
+  lines.push("## Blocked by", "");
+  lines.push(options.blockedBy?.trim() || "None");
+
+  return lines.join("\n").trimEnd();
+}
+
+/**
+ * @param {string} specContent
+ * @returns {{
+ *   openQuestionsResolved: boolean,
+ *   hasOpenQuestionsSection: boolean
+ * }}
+ */
+function evaluateSpecPublishReadiness(specContent) {
+  const hasOpenQuestions = specHasUncheckedOpenQuestions(specContent);
+  return {
+    openQuestionsResolved: !hasOpenQuestions,
+    hasOpenQuestionsSection: /## Open Questions/i.test(specContent),
+  };
+}
+
 
 /**
  * @typedef {{
@@ -447,7 +628,8 @@ function applyTrackerRefsToSpec(options) {
  *   trackerParent?: string | null,
  *   approved: boolean,
  *   repoRoot?: string,
- *   createGitHubIssue?: (options: { title: string, body: string, cwd?: string }) => number
+ *   createGitHubIssue?: (options: { title: string, body: string, cwd?: string }) => number,
+ *   publishGate?: ReturnType<typeof buildTicketPublishGate>
  * }} options
  * @returns {Promise<{
  *   mode: "tracker",
@@ -471,6 +653,12 @@ async function writeTrackerVerticalSlices(options) {
 
   const provider = getIssueTrackerProvider(options.config);
   assertTrackerWriteProviderSupported(provider);
+
+  if (options.publishGate && !options.publishGate.readyForDev) {
+    throw new Error(
+      `Publish gate failed: ${options.publishGate.blockedReason || "checklist incomplete"}`
+    );
+  }
 
   if (provider !== "github") {
     if (!options.trackerRefs) {
@@ -567,7 +755,7 @@ function requireDraftSpec(productHeroDir, config, deliveryUnit) {
   const draft = findDraftSpec(productHeroDir, config, deliveryUnit);
   if (!draft) {
     throw new Error(
-      `No draft spec found for delivery unit: ${toSlug(deliveryUnit)}. Run /to-spec first.`
+      `No draft spec found for delivery unit: ${toSlug(deliveryUnit)}. Run /ph-to-spec first.`
     );
   }
 
@@ -704,12 +892,17 @@ function writeEmbeddedVerticalSlices(options) {
 module.exports = {
   NEXT_SKILL_SUGGESTION,
   VERTICAL_SLICES_MARKER,
+  PUBLISH_GATE_CHECKLIST,
   isMdOnlyMode,
   isTrackerConnected,
   getIssueTrackerProvider,
   formatTrackerRef,
   buildGitHubIssueBody,
   buildTrackerIssueBody,
+  buildDevReadyTicketBody,
+  specHasUncheckedOpenQuestions,
+  evaluateSpecPublishReadiness,
+  buildTicketPublishGate,
   assertTrackerWriteProviderSupported,
   buildHitlConsentTable,
   parseEmbeddedVerticalSlices,

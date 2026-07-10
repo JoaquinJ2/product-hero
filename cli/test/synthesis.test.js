@@ -138,7 +138,7 @@ describe("clusterOpportunities", () => {
 });
 
 describe("buildRoadmapOpportunityLines", () => {
-  it("emits Later/Next lines with synthesis source tags for /prioritize", () => {
+  it("emits Later/Next lines with synthesis source tags for /ph-prioritize", () => {
     const result = runSynthesis({
       config: saasConfig(),
       input: SAMPLE_CAPTURE_NOTES,
@@ -253,7 +253,7 @@ describe("detectDomainTermsNeedingModeling", () => {
 });
 
 describe("suggestNextSkill", () => {
-  it("recommends /prioritize when multiple opportunities need scoring", () => {
+  it("recommends /ph-prioritize when multiple opportunities need scoring", () => {
     const result = runSynthesis({
       config: saasConfig(),
       input: SAMPLE_CAPTURE_NOTES,
@@ -264,7 +264,7 @@ describe("suggestNextSkill", () => {
     assert.equal(result.nextSkill, NEXT_SKILL_PRIORITIZE);
   });
 
-  it("recommends /to-spec when one opportunity is ready to shape", () => {
+  it("recommends /ph-to-spec when one opportunity is ready to shape", () => {
     const opportunities = clusterOpportunities(
       parseCaptureFeedbackNotes(SAMPLE_CAPTURE_NOTES).slice(0, 1),
       { parentUnit: "acme-corp", readyForSpec: true }
@@ -281,7 +281,7 @@ describe("buildSynthesisBrief", () => {
     assert.match(brief, /feature/);
     assert.match(brief, /initiative/);
     assert.match(brief, /English/);
-    assert.match(brief, /domain-modeling/i);
+    assert.match(brief, /ph-domain-modeling/i);
     assert.doesNotMatch(brief, /\bPRD\b/);
     assert.doesNotMatch(brief, /\bFeature\b/);
   });

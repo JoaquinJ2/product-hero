@@ -53,7 +53,7 @@ describe("runPreconditionGate", () => {
     const gate = runPreconditionGate(repo);
 
     assert.equal(gate.pass, false);
-    assert.equal(gate.redirect, "/bootstrap");
+    assert.equal(gate.redirect, "/ph-bootstrap");
     assert.match(gate.message, /not initialized/i);
 
     rmSync(repo, { recursive: true, force: true });
@@ -66,7 +66,7 @@ describe("runPreconditionGate", () => {
 
     const gate = runPreconditionGate(repo);
     assert.equal(gate.pass, false);
-    assert.equal(gate.redirect, "/bootstrap");
+    assert.equal(gate.redirect, "/ph-bootstrap");
 
     rmSync(repo, { recursive: true, force: true });
   });
@@ -88,7 +88,7 @@ describe("runPreconditionGate", () => {
 
     const gate = runPreconditionGate(repo);
     assert.equal(gate.pass, false);
-    assert.equal(gate.redirect, "/setup-product");
+    assert.equal(gate.redirect, "/ph-setup-product");
     assert.ok(gate.incompleteContext.length > 0);
 
     rmSync(repo, { recursive: true, force: true });
@@ -138,7 +138,7 @@ describe("runPreconditionGate", () => {
     const gate = runPreconditionGate(repo, { chatMessageCount: 42 });
 
     assert.equal(gate.pass, true);
-    assert.match(gate.highTokenWarning || "", /Consider \/handoff/);
+    assert.match(gate.highTokenWarning || "", /Consider \/ph-handoff/);
     assert.equal(gate.telemetryRecorded, true);
 
     const metrics = JSON.parse(
@@ -193,7 +193,7 @@ describe("product-hero gate", () => {
 
     const result = spawnSync("node", [CLI, "gate"], { cwd: repo, encoding: "utf8" });
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /bootstrap/i);
+    assert.match(result.stderr, /ph-bootstrap/i);
 
     rmSync(repo, { recursive: true, force: true });
   });
