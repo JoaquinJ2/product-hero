@@ -11,8 +11,7 @@ const {
   isTrackerConnected,
   getIssueTrackerProvider,
 } = require("./to-tickets");
-const { buildJiraReadPlan } = require("./jira");
-const { buildLinearReadPlan } = require("./linear");
+const { buildTrackerReadPlan: buildIssueTrackerReadPlan } = require("./issue-tracker");
 
 const REVIEW_STATUS_MATCHED = "matched";
 const REVIEW_STATUS_GAP = "gap";
@@ -166,78 +165,14 @@ function parseTrackerRef(ref) {
 /**
  * @param {Record<string, unknown>} config
  * @param {string[]} trackerRefs
- * @returns {{
- *   provider: string,
- *   readOnly: true,
- *   summary: string,
- *   commands: string[]
- * }}
+ * @param {string} [repoRoot]
+ * @returns {ReturnType<typeof buildIssueTrackerReadPlan>}
  */
-function buildTrackerAcReadPlan(config, trackerRefs) {
-  if (isMdOnlyMode(config)) {
-    return {
-      provider: "none",
-      readOnly: true,
-      summary:
-        "md-only mode: compare implementation against spec acceptance criteria and embedded vertical slices.",
-      commands: [],
-    };
-  }
-
-  const provider = getIssueTrackerProvider(config);
-  /** @type {string[]} */
-  const commands = [];
-
-  if (provider === "github") {
-    for (const ref of trackerRefs) {
-      const parsed = parseTrackerRef(ref);
-      commands.push(`gh issue view ${parsed.id} --comments`);
-    }
-
-    if (commands.length === 0) {
-      commands.push("gh issue list --state open --json number,title,body,labels");
-    }
-  } else if (provider === "jira") {
-    const plan = buildJiraReadPlan(config, {
-      refs: trackerRefs,
-      purpose: "review-spec acceptance criteria cross-check",
-    });
-
-    return {
-      ...plan,
-      summary: interpolate(
-        "Connected tracker ({{issue_tracker.provider}}) is read-only for /review-spec. Fetch tracker ACs to cross-check the authoritative spec MD. Never mutate issues without explicit HITL.",
-        config
-      ),
-    };
-  } else if (provider === "linear") {
-    const plan = buildLinearReadPlan(config, {
-      refs: trackerRefs,
-      purpose: "review-spec acceptance criteria cross-check",
-    });
-
-    return {
-      ...plan,
-      summary: interpolate(
-        "Connected tracker ({{issue_tracker.provider}}) is read-only for /review-spec. Fetch tracker ACs to cross-check the authoritative spec MD. Never mutate issues without explicit HITL.",
-        config
-      ),
-    };
-  } else {
-    for (const ref of trackerRefs) {
-      commands.push(`Read tracker issue ${ref} (read-only).`);
-    }
-  }
-
-  return {
-    provider,
-    readOnly: true,
-    summary: interpolate(
-      "Connected tracker ({{issue_tracker.provider}}) is read-only for /review-spec. Fetch tracker ACs to cross-check the authoritative spec MD. Never mutate issues without explicit HITL.",
-      config
-    ),
-    commands,
-  };
+function buildTrackerAcReadPlan(config, trackerRefs, repoRoot) {
+  return buildIssueTrackerReadPlan(repoRoot || process.cwd(), config, {
+    refs: trackerRefs,
+    purpose: "review-spec acceptance criteria cross-check",
+  });
 }
 
 /**

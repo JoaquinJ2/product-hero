@@ -10,8 +10,7 @@ const {
   buildSpecFrontmatter,
   listMarkdownFilesRecursive,
 } = require("./to-spec");
-const { buildJiraIssueBody, defaultCreateJiraIssue } = require("./jira");
-const { buildLinearIssueBody, defaultCreateLinearIssue } = require("./linear");
+const { MATT_TRACKER_REL } = require("./issue-tracker");
 
 const NEXT_SKILL_SUGGESTION = "/handoff";
 const VERTICAL_SLICES_MARKER =
@@ -243,15 +242,7 @@ function buildTrackerConsentRows(slices, strategicReason, provider) {
  * @param {string} provider
  * @returns {string}
  */
-function buildTrackerIssueBody(slice, context, provider) {
-  if (provider === "jira") {
-    return buildJiraIssueBody(slice, context);
-  }
-
-  if (provider === "linear") {
-    return buildLinearIssueBody(slice, context);
-  }
-
+function buildTrackerIssueBody(slice, context) {
   return buildGitHubIssueBody(slice, context);
 }
 
@@ -374,24 +365,89 @@ function prepareTrackerVerticalSlices(options) {
  *   config: Record<string, unknown>,
  *   deliveryUnit: string,
  *   slices?: VerticalSlice[],
+ *   trackerRefs: string[],
+ *   trackerParent?: string | null,
+ *   approved: boolean
+ * }} options
+ * @returns {{
+ *   mode: "tracker",
+ *   draftRelativePath: string,
+ *   sliceCount: number,
+ *   trackerRefs: string[],
+ *   trackerParent: string | null,
+ *   nextSkill: string
+ * }}
+ */
+function applyTrackerRefsToSpec(options) {
+  if (!options.approved) {
+    throw new Error("Explicit [Y] consent required before recording tracker refs.");
+  }
+
+  if (!isTrackerConnected(options.config)) {
+    throw new Error("applyTrackerRefsToSpec requires a connected issue tracker.");
+  }
+
+  if (!Array.isArray(options.trackerRefs) || options.trackerRefs.length === 0) {
+    throw new Error(
+      `trackerRefs required — create issues via ${MATT_TRACKER_REL} first.`
+    );
+  }
+
+  const draft = requireDraftSpec(
+    options.productHeroDir,
+    options.config,
+    options.deliveryUnit
+  );
+  const slices = resolveTrackerSlices(options, draft.content);
+
+  if (options.trackerRefs.length !== slices.length) {
+    throw new Error(
+      `Expected ${slices.length} tracker refs, got ${options.trackerRefs.length}.`
+    );
+  }
+
+  const parsed = parseSpecFrontmatter(draft.content);
+  let updatedContent = removeVerticalSlicesSection(draft.content);
+  updatedContent = updateSpecTrackerFrontmatter(updatedContent, {
+    trackerRefs: options.trackerRefs,
+    trackerParent:
+      options.trackerParent === undefined
+        ? (typeof parsed.tracker_parent === "string" ? parsed.tracker_parent : null)
+        : options.trackerParent ?? null,
+  });
+
+  const productHeroRelativePath = `.product-hero/${draft.relativePath}`;
+  assertProductHeroWritePath(productHeroRelativePath);
+
+  const draftAbsolutePath = join(options.productHeroDir, draft.relativePath);
+  writeFileSync(draftAbsolutePath, updatedContent, "utf8");
+
+  const trackerParent =
+    options.trackerParent === undefined
+      ? (typeof parsed.tracker_parent === "string" ? parsed.tracker_parent : null)
+      : options.trackerParent ?? null;
+
+  return {
+    mode: "tracker",
+    draftRelativePath: draft.relativePath,
+    sliceCount: slices.length,
+    trackerRefs: options.trackerRefs,
+    trackerParent,
+    nextSkill: NEXT_SKILL_SUGGESTION,
+  };
+}
+
+/**
+ * @param {{
+ *   productHeroDir: string,
+ *   config: Record<string, unknown>,
+ *   deliveryUnit: string,
+ *   slices?: VerticalSlice[],
+ *   trackerRefs?: string[],
  *   trackerParent?: string | null,
  *   approved: boolean,
  *   repoRoot?: string,
- *   createGitHubIssue?: (options: { title: string, body: string, cwd?: string }) => number,
- *   createJiraIssue?: (options: {
- *     title: string,
- *     body: string,
- *     productHeroDir: string,
- *     config: Record<string, unknown>,
- *     trackerParent?: string | null
- *   }) => Promise<string> | string,
- *   createLinearIssue?: (options: {
- *     title: string,
- *     body: string,
- *     productHeroDir: string,
- *     config: Record<string, unknown>,
- *     trackerParent?: string | null
- *   }) => Promise<string> | string
+ *   createGitHubIssue?: (options: { title: string, body: string, cwd?: string }) => number
  * }} options
  * @returns {Promise<{
  *   mode: "tracker",
@@ -416,6 +472,24 @@ async function writeTrackerVerticalSlices(options) {
   const provider = getIssueTrackerProvider(options.config);
   assertTrackerWriteProviderSupported(provider);
 
+  if (provider !== "github") {
+    if (!options.trackerRefs) {
+      throw new Error(
+        `Provider "${provider}" requires creating issues via ${MATT_TRACKER_REL}, then applyTrackerRefsToSpec({ trackerRefs }).`
+      );
+    }
+
+    return applyTrackerRefsToSpec({
+      productHeroDir: options.productHeroDir,
+      config: options.config,
+      deliveryUnit: options.deliveryUnit,
+      slices: options.slices,
+      trackerRefs: options.trackerRefs,
+      trackerParent: options.trackerParent,
+      approved: true,
+    });
+  }
+
   const draft = requireDraftSpec(
     options.productHeroDir,
     options.config,
@@ -432,75 +506,26 @@ async function writeTrackerVerticalSlices(options) {
 
   for (const [index, slice] of slices.entries()) {
     const title = `Slice ${index + 1}: ${slice.title.trim()}`;
-    const body = buildTrackerIssueBody(
-      slice,
-      {
-        deliveryUnit: toSlug(options.deliveryUnit),
-        parentUnit,
-        trackerParent: options.trackerParent,
-      },
-      provider
-    );
-
-    if (provider === "github") {
-      const createIssue = options.createGitHubIssue || defaultCreateGitHubIssue;
-      const issueNumber = createIssue({ title, body, cwd });
-      trackerRefs.push(formatTrackerRef("github", issueNumber));
-      continue;
-    }
-
-    if (provider === "jira") {
-      const createJiraIssue = options.createJiraIssue || defaultCreateJiraIssue;
-      const issueKey = await createJiraIssue({
-        title,
-        body,
-        productHeroDir: options.productHeroDir,
-        config: options.config,
-        trackerParent: options.trackerParent,
-      });
-      trackerRefs.push(formatTrackerRef("jira", issueKey));
-      continue;
-    }
-
-    const createLinearIssue = options.createLinearIssue || defaultCreateLinearIssue;
-    const issueIdentifier = await createLinearIssue({
-      title,
-      body,
-      productHeroDir: options.productHeroDir,
-      config: options.config,
+    const body = buildTrackerIssueBody(slice, {
+      deliveryUnit: toSlug(options.deliveryUnit),
+      parentUnit,
       trackerParent: options.trackerParent,
     });
-    trackerRefs.push(formatTrackerRef("linear", issueIdentifier));
+
+    const createIssue = options.createGitHubIssue || defaultCreateGitHubIssue;
+    const issueNumber = createIssue({ title, body, cwd });
+    trackerRefs.push(formatTrackerRef("github", issueNumber));
   }
 
-  let updatedContent = removeVerticalSlicesSection(draft.content);
-  updatedContent = updateSpecTrackerFrontmatter(updatedContent, {
+  return applyTrackerRefsToSpec({
+    productHeroDir: options.productHeroDir,
+    config: options.config,
+    deliveryUnit: options.deliveryUnit,
+    slices,
     trackerRefs,
-    trackerParent:
-      options.trackerParent === undefined
-        ? (typeof parsed.tracker_parent === "string" ? parsed.tracker_parent : null)
-        : options.trackerParent ?? null,
+    trackerParent: options.trackerParent,
+    approved: true,
   });
-
-  const productHeroRelativePath = `.product-hero/${draft.relativePath}`;
-  assertProductHeroWritePath(productHeroRelativePath);
-
-  const draftAbsolutePath = join(options.productHeroDir, draft.relativePath);
-  writeFileSync(draftAbsolutePath, updatedContent, "utf8");
-
-  const trackerParent =
-    options.trackerParent === undefined
-      ? (typeof parsed.tracker_parent === "string" ? parsed.tracker_parent : null)
-      : options.trackerParent ?? null;
-
-  return {
-    mode: "tracker",
-    draftRelativePath: draft.relativePath,
-    sliceCount: slices.length,
-    trackerRefs,
-    trackerParent,
-    nextSkill: NEXT_SKILL_SUGGESTION,
-  };
 }
 
 /**
@@ -691,6 +716,7 @@ module.exports = {
   removeVerticalSlicesSection,
   updateSpecTrackerFrontmatter,
   prepareTrackerVerticalSlices,
+  applyTrackerRefsToSpec,
   writeTrackerVerticalSlices,
   findDraftSpec,
   requireDraftSpec,

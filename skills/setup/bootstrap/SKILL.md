@@ -35,6 +35,7 @@ Skip the standard context gate (see `skills/context-map.md`). Requires `npx prod
    - Update `.product-hero/CONTEXT.md` glossary with resolved canonical terms in English
 7. Run `npx product-hero validate` and fix any schema errors before continuing.
 8. Redirect to `/setup-product` to fill the five context pillars.
+9. If the user wants tickets in an external tracker (not `provider: none`), recommend `/setup-tracker` after `/setup-product` — unless `docs/agents/issue-tracker.md` already exists (Matt or prior setup), in which case `/setup-tracker` only syncs config.
 
 ## Implementation helpers
 

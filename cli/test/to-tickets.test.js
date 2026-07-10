@@ -25,6 +25,7 @@ const {
   removeVerticalSlicesSection,
   updateSpecTrackerFrontmatter,
   prepareTrackerVerticalSlices,
+  applyTrackerRefsToSpec,
   writeTrackerVerticalSlices,
   buildVerticalSlicesSection,
   embedVerticalSlicesInSpec,
@@ -486,35 +487,16 @@ describe("prepareTrackerVerticalSlices", () => {
 });
 
 describe("buildTrackerIssueBody", () => {
-  it("builds Jira-formatted bodies for vertical slices", () => {
-    const body = buildTrackerIssueBody(
-      SAMPLE_SLICES[0],
-      {
-        deliveryUnit: "login-sso",
-        parentUnit: "acme-corp",
-        trackerParent: "jira:ACME-100",
-      },
-      "jira"
-    );
+  it("builds issue bodies with parent ref and acceptance criteria", () => {
+    const body = buildTrackerIssueBody(SAMPLE_SLICES[0], {
+      deliveryUnit: "login-sso",
+      parentUnit: "acme-corp",
+      trackerParent: "jira:ACME-100",
+    });
 
     assert.match(body, /jira:ACME-100/);
     assert.match(body, /Acceptance Criteria/);
-    assert.doesNotMatch(body, /## Parent/);
-  });
-
-  it("builds Linear markdown bodies for vertical slices", () => {
-    const body = buildTrackerIssueBody(
-      SAMPLE_SLICES[0],
-      {
-        deliveryUnit: "login-sso",
-        parentUnit: "acme-corp",
-        trackerParent: "linear:LIN-100",
-      },
-      "linear"
-    );
-
-    assert.match(body, /linear:LIN-100/);
-    assert.match(body, /## Acceptance Criteria/);
+    assert.match(body, /## Parent/);
   });
 });
 
@@ -624,30 +606,24 @@ describe("writeTrackerVerticalSlices", () => {
     rmSync(repo, { recursive: true, force: true });
   });
 
-  it("creates Jira issues and updates spec frontmatter on approval", async () => {
-    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-jira-write-"));
+  it("records Jira refs via applyTrackerRefsToSpec after MCP create", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-jira-apply-"));
     const { productHeroDir } = seedDraftSpec(repo);
     const config = jiraConfig();
-    const created = [];
 
-    const result = await writeTrackerVerticalSlices({
+    const result = applyTrackerRefsToSpec({
       productHeroDir,
       config,
       deliveryUnit: "login-sso",
       slices: SAMPLE_SLICES,
       trackerParent: "jira:ACME-100",
+      trackerRefs: ["jira:ACME-101", "jira:ACME-102"],
       approved: true,
-      createJiraIssue: async ({ title, body }) => {
-        created.push({ title, body });
-        return `ACME-${100 + created.length}`;
-      },
     });
 
     assert.equal(result.mode, "tracker");
     assert.deepEqual(result.trackerRefs, ["jira:ACME-101", "jira:ACME-102"]);
     assert.equal(result.trackerParent, "jira:ACME-100");
-    assert.equal(created.length, 2);
-    assert.match(created[0].body, /Acceptance Criteria/);
 
     const draft = readFileSync(
       join(productHeroDir, result.draftRelativePath),
@@ -660,30 +636,24 @@ describe("writeTrackerVerticalSlices", () => {
     rmSync(repo, { recursive: true, force: true });
   });
 
-  it("creates Linear issues and updates spec frontmatter on approval", async () => {
-    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-linear-write-"));
+  it("records Linear refs via applyTrackerRefsToSpec after MCP create", () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-linear-apply-"));
     const { productHeroDir } = seedDraftSpec(repo);
     const config = linearConfig();
-    const created = [];
 
-    const result = await writeTrackerVerticalSlices({
+    const result = applyTrackerRefsToSpec({
       productHeroDir,
       config,
       deliveryUnit: "login-sso",
       slices: SAMPLE_SLICES,
       trackerParent: "linear:LIN-100",
+      trackerRefs: ["linear:LIN-101", "linear:LIN-102"],
       approved: true,
-      createLinearIssue: async ({ title, body }) => {
-        created.push({ title, body });
-        return `LIN-${100 + created.length}`;
-      },
     });
 
     assert.equal(result.mode, "tracker");
     assert.deepEqual(result.trackerRefs, ["linear:LIN-101", "linear:LIN-102"]);
     assert.equal(result.trackerParent, "linear:LIN-100");
-    assert.equal(created.length, 2);
-    assert.match(created[0].body, /## Acceptance Criteria/);
 
     const draft = readFileSync(
       join(productHeroDir, result.draftRelativePath),
@@ -691,6 +661,26 @@ describe("writeTrackerVerticalSlices", () => {
     );
     assert.match(draft, /tracker_parent: linear:LIN-100/);
     assert.match(draft, /tracker_refs:\n  - linear:LIN-101\n  - linear:LIN-102/);
+
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("requires trackerRefs for non-GitHub providers", async () => {
+    const repo = mkdtempSync(join(tmpdir(), "product-hero-to-tickets-jira-norefs-"));
+    const { productHeroDir } = seedDraftSpec(repo);
+    const config = jiraConfig();
+
+    await assert.rejects(
+      () =>
+        writeTrackerVerticalSlices({
+          productHeroDir,
+          config,
+          deliveryUnit: "login-sso",
+          slices: SAMPLE_SLICES,
+          approved: true,
+        }),
+      /issue-tracker\.md/
+    );
 
     rmSync(repo, { recursive: true, force: true });
   });

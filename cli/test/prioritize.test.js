@@ -310,7 +310,7 @@ describe("buildTrackerReadPlan", () => {
     assert.equal(plan.provider, "github");
     assert.match(plan.summary, /read-only/i);
     assert.match(plan.commands.join("\n"), /gh issue list/);
-    assert.match(plan.summary, /without explicit HITL/i);
+    assert.match(plan.summary, /HITL/i);
   });
 
   it("skips tracker commands when provider is none", () => {
@@ -321,7 +321,7 @@ describe("buildTrackerReadPlan", () => {
     assert.match(plan.summary, /md-only/i);
   });
 
-  it("returns a read-only Jira MCP plan when provider is jira", () => {
+  it("points jira provider at issue-tracker.md for prioritize reads", () => {
     const config = saasConfig();
     config.issue_tracker = {
       provider: "jira",
@@ -334,12 +334,11 @@ describe("buildTrackerReadPlan", () => {
     const plan = buildTrackerReadPlan(config);
 
     assert.equal(plan.provider, "jira");
-    assert.equal(plan.projectKey, "ACME");
-    assert.match(plan.commands[0], /project = ACME/);
-    assert.match(plan.summary, /prioritize/i);
+    assert.match(plan.commands[0], /issue-tracker\.md/);
+    assert.match(plan.summary, /prioritization context/i);
   });
 
-  it("returns a read-only Linear MCP plan when provider is linear", () => {
+  it("points linear provider at issue-tracker.md for prioritize reads", () => {
     const config = saasConfig();
     config.issue_tracker = {
       provider: "linear",
@@ -352,9 +351,8 @@ describe("buildTrackerReadPlan", () => {
     const plan = buildTrackerReadPlan(config);
 
     assert.equal(plan.provider, "linear");
-    assert.equal(plan.workspaceId, "ENG");
-    assert.match(plan.commands[0], /ENG/);
-    assert.match(plan.summary, /prioritize/i);
+    assert.match(plan.commands[0], /issue-tracker\.md/);
+    assert.match(plan.summary, /prioritization context/i);
   });
 });
 

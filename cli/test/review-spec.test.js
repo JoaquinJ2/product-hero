@@ -174,10 +174,10 @@ describe("buildTrackerAcReadPlan", () => {
     const plan = buildTrackerAcReadPlan(saasConfig(), []);
 
     assert.equal(plan.commands.length, 0);
-    assert.match(plan.summary, /embedded vertical slices/i);
+    assert.match(plan.summary, /md-only/i);
   });
 
-  it("returns Jira MCP read commands for tracker_refs", () => {
+  it("points jira provider at issue-tracker.md for tracker_refs", () => {
     const config = saasConfig();
     config.issue_tracker = {
       provider: "jira",
@@ -191,11 +191,11 @@ describe("buildTrackerAcReadPlan", () => {
 
     assert.equal(plan.provider, "jira");
     assert.match(plan.commands[0], /ACME-101/);
-    assert.match(plan.commands[0], /read-only/i);
+    assert.match(plan.commands[0], /issue-tracker\.md/);
     assert.match(plan.summary, /review-spec/i);
   });
 
-  it("returns Linear MCP read commands for tracker_refs", () => {
+  it("points linear provider at issue-tracker.md for tracker_refs", () => {
     const config = saasConfig();
     config.issue_tracker = {
       provider: "linear",
@@ -209,7 +209,7 @@ describe("buildTrackerAcReadPlan", () => {
 
     assert.equal(plan.provider, "linear");
     assert.match(plan.commands[0], /LIN-101/);
-    assert.match(plan.commands[0], /read-only/i);
+    assert.match(plan.commands[0], /issue-tracker\.md/);
     assert.match(plan.summary, /review-spec/i);
   });
 });

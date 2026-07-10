@@ -21,6 +21,10 @@ Read `.product-hero/product-hero.config.json` first:
 
 Never hardcode static terms like "PRD" or "Feature". Use config vocabulary throughout.
 
+## Issue tracker (Matt approach)
+
+When connected, read and write bugs per `docs/agents/issue-tracker.md`. Use MCP or CLI tools documented there after HITL `[Y]`.
+
 ## Preconditions
 
 Run the standard gate in `skills/context-map.md`. Redirect to `/bootstrap` or `/setup-product` when the gate fails.
@@ -40,7 +44,7 @@ Run the standard gate in `skills/context-map.md`. Redirect to `/bootstrap` or `/
      - **Opportunity, UX friction, or open question** → synthesis input
 4. Accumulate structured notes with `buildSynthesisInputNotes()` for v2 `/synthesis` (do not run synthesis in v1.1).
 5. Before creating tracker issues, present `buildTrackerBugHitlPlan()` and wait for explicit `[Y]`.
-6. On approval for Jira or Linear, call `writeTrackerFeedbackBugs({ approved: true, ... })` to create bugs via CLI-injected credentials.
+6. On approval, create bugs per `docs/agents/issue-tracker.md`, then record returned tracker refs in the session handoff.
 7. Continue until the user is done; recommend `/handoff` (`nextSkill: "/handoff"`).
 
 ## Codebase exploration boundary (PRD §12.2)
@@ -53,17 +57,14 @@ Read repo root `CONTEXT.md` (Matt glossary) for engineering terms, but write all
 
 | Signal | Route | Output |
 |---|---|---|
-| Reproducible bug with clear steps | `tracker-bug` | HITL consent table → create issue on connected tracker |
+| Reproducible bug with clear steps | `tracker-bug` | HITL consent table → create issue per issue-tracker.md |
 | Feature idea, UX pain, vague signal | `synthesis-input` | Structured notes for future `/synthesis` |
 | md-only tracker (`provider: "none"`) | `synthesis-input` | All items become synthesis notes |
 
 ## Implementation helpers
 
-When scripting or automating feedback capture, use the package library (do not duplicate logic):
-
-- `cli/lib/capture-feedback.js` — `buildCaptureFeedbackBrief()`, `classifyFeedbackRoute()`, `stripImplementationInternals()`, `buildFeedbackItemUserFacingBody()`, `buildSynthesisInputNotes()`, `buildTrackerBugHitlPlan()`, `runCaptureFeedback()`, `writeTrackerFeedbackBugs()`
-- `cli/lib/jira.js` — `defaultCreateJiraIssue()`, `defaultUpdateJiraIssue()`, `defaultTransitionJiraIssue()`, `buildJiraMutationHitlPlan()`
-- `cli/lib/linear.js` — `defaultCreateLinearIssue()`, `defaultUpdateLinearIssue()`, `defaultTransitionLinearIssue()`, `buildLinearMutationHitlPlan()`
+- `cli/lib/capture-feedback.js` — `buildCaptureFeedbackBrief()`, `classifyFeedbackRoute()`, `stripImplementationInternals()`, `buildFeedbackItemUserFacingBody()`, `buildSynthesisInputNotes()`, `buildTrackerBugHitlPlan()`, `runCaptureFeedback()`
+- `cli/lib/issue-tracker.js` — `buildTrackerWriteBrief()`, `buildTrackerReadPlan()`
 - `cli/lib/gate.js` — `runPreconditionGate()`
 - `cli/lib/interpolate.js` — `interpolate()` for config templates
 
@@ -73,12 +74,9 @@ When scripting or automating feedback capture, use the package library (do not d
 
 Present the HITL consent table before creating any tracker issue. **Never create tracker issues** without explicit `[Y]`. In md-only mode, skip tracker creation and emit synthesis notes only.
 
-For **Jira** (`provider: jira`), use MCP for reads and HITL-gated writes. See `docs/agents/jira-mcp.md` and `npx product-hero jira-setup`.
-For **Linear** (`provider: linear`), use MCP for reads and HITL-gated writes. See `docs/agents/linear-mcp.md` and `npx product-hero linear-setup`.
-
 ## Side effects
 
 - Writes: none by default (notes and issue drafts in chat)
-- Reads: config, `context/`, codebase, optional specs/roadmap, Matt root `CONTEXT.md`
-- Tracker writes: only after HITL `[Y]`
-- Never writes: specs, roadmap, Matt paths (`docs/agents/`, root `CONTEXT.md`, `.scratch/`), synthesis personas (v2)
+- Reads: config, `context/`, `docs/agents/issue-tracker.md`, codebase, optional specs/roadmap, Matt root `CONTEXT.md`
+- Tracker writes: only after HITL `[Y]`, via issue-tracker conventions
+- Never writes: specs, roadmap, Matt paths (`docs/agents/`, root `CONTEXT.md`, `.scratch/`)

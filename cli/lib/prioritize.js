@@ -1,8 +1,7 @@
 const { readFileSync, writeFileSync, existsSync } = require("fs");
 const { join } = require("path");
 const { getConfigValue, interpolate } = require("./interpolate");
-const { buildJiraReadPlan } = require("./jira");
-const { buildLinearReadPlan } = require("./linear");
+const { buildTrackerReadPlan: buildIssueTrackerReadPlan } = require("./issue-tracker");
 const { defaultPrioritizationFramework } = require("./bootstrap");
 const { CONTEXT_DIR } = require("./context");
 const { assertProductHeroWritePath } = require("./glossary");
@@ -471,71 +470,13 @@ function loadPrioritizeContext(productHeroDir) {
 
 /**
  * @param {Record<string, unknown>} config
- * @returns {{
- *   provider: string,
- *   readOnly: true,
- *   summary: string,
- *   commands: string[]
- * }}
+ * @param {string} [repoRoot]
+ * @returns {ReturnType<typeof buildIssueTrackerReadPlan>}
  */
-function buildTrackerReadPlan(config) {
-  const provider = getConfigValue(config, "issue_tracker.provider") || "none";
-
-  if (provider === "none") {
-    return {
-      provider,
-      readOnly: true,
-      summary:
-        "Issue tracker is md-only (provider: none). Prioritize using roadmap.md and context only.",
-      commands: [],
-    };
-  }
-
-  /** @type {Record<string, string[]>} */
-  const commandsByProvider = {
-    github: [
-      "gh issue list --state open --json number,title,labels,body",
-      "gh issue view <number> --comments",
-    ],
-  };
-
-  if (provider === "jira") {
-    const plan = buildJiraReadPlan(config, { purpose: "prioritization context" });
-
-    return {
-      ...plan,
-      summary: interpolate(
-        "Connected tracker ({{issue_tracker.provider}}) is read-only for /prioritize. Never create, update, or close issues without explicit HITL.",
-        config
-      ),
-    };
-  }
-
-  if (provider === "linear") {
-    const plan = buildLinearReadPlan(config, { purpose: "prioritization context" });
-
-    return {
-      ...plan,
-      summary: interpolate(
-        "Connected tracker ({{issue_tracker.provider}}) is read-only for /prioritize. Never create, update, or close issues without explicit HITL.",
-        config
-      ),
-    };
-  }
-
-  const commands = commandsByProvider[provider] || [
-    `Read open issues from ${provider} (read-only).`,
-  ];
-
-  return {
-    provider,
-    readOnly: true,
-    summary: interpolate(
-      "Connected tracker ({{issue_tracker.provider}}) is read-only for /prioritize. Never create, update, or close issues without explicit HITL.",
-      config
-    ),
-    commands,
-  };
+function buildTrackerReadPlan(config, repoRoot) {
+  return buildIssueTrackerReadPlan(repoRoot || process.cwd(), config, {
+    purpose: "prioritization context",
+  });
 }
 
 /**

@@ -15,8 +15,7 @@ const {
   isTrackerConnected,
   getIssueTrackerProvider,
 } = require("./to-tickets");
-const { buildJiraReconciliationReadPlan } = require("./jira");
-const { buildLinearReconciliationReadPlan } = require("./linear");
+const { buildTrackerReconciliationReadPlan: buildMattTrackerReconciliationReadPlan } = require("./issue-tracker");
 
 const UNASSIGNED_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
@@ -638,14 +637,16 @@ function buildSyncBrief(config) {
 
 /**
  * @param {Record<string, unknown>} config
+ * @param {string} [repoRoot]
  * @returns {{
  *   provider: string,
  *   readOnly: true,
+ *   issueTrackerDoc?: string | null,
  *   summary: string,
  *   commands: string[]
  * }}
  */
-function buildTrackerReconciliationReadPlan(config) {
+function buildTrackerReconciliationReadPlan(config, repoRoot) {
   if (isMdOnlyMode(config)) {
     return {
       provider: "none",
@@ -655,29 +656,7 @@ function buildTrackerReconciliationReadPlan(config) {
     };
   }
 
-  const provider = getIssueTrackerProvider(config);
-  /** @type {Record<string, string[]>} */
-  const commandsByProvider = {
-    github: ["gh issue list --state open --json number,title,labels,state"],
-  };
-
-  if (provider === "jira") {
-    return buildJiraReconciliationReadPlan(config);
-  }
-
-  if (provider === "linear") {
-    return buildLinearReconciliationReadPlan(config);
-  }
-
-  return {
-    provider,
-    readOnly: true,
-    summary: interpolate(
-      "Connected tracker ({{issue_tracker.provider}}) is read-only for reconciliation skills.",
-      config
-    ),
-    commands: commandsByProvider[provider] || [`Read open issues from ${provider} (read-only).`],
-  };
+  return buildMattTrackerReconciliationReadPlan(repoRoot || process.cwd(), config);
 }
 
 module.exports = {
