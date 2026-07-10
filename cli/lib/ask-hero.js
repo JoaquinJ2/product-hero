@@ -11,54 +11,54 @@ const GLOBAL_REGISTRY_PATH = join(homedir(), ".product-hero", GLOBAL_REGISTRY_FI
 
 /** @type {readonly string[]} */
 const V1_MAIN_PIPELINE = Object.freeze([
-  "/grill-with-docs",
-  "/decision-map",
-  "/grill-strategy",
-  "/to-spec",
-  "/to-tickets",
-  "/handoff",
+  "/ph-grill-docs",
+  "/ph-decision-map",
+  "/ph-grill-strategy",
+  "/ph-to-spec",
+  "/ph-to-tickets",
+  "/ph-handoff",
 ]);
 
 /** @type {readonly { skill: string, patterns: RegExp[], reason: string }[]} */
 const INTENT_RULES = Object.freeze([
   {
-    skill: "/handoff",
+    skill: "/ph-handoff",
     patterns: [/hand\s*off/i, /end (the )?session/i, /wrap up/i],
     reason: "Compress the current session into telemetry/session-state.json.",
   },
   {
-    skill: "/to-tickets",
+    skill: "/ph-to-tickets",
     patterns: [/vertical slice/i, /break.*down/i, /ticket/i, /slice/i],
     reason: "Break the draft spec into vertical slices or tracker issues.",
   },
   {
-    skill: "/to-spec",
+    skill: "/ph-to-spec",
     patterns: [/write (the )?spec/i, /document (this|the)/i, /\bto-spec\b/i, /\bprd\b/i],
     reason: "Author or iterate the {{vocabulary.spec_document_name}} for this {{core_entities.delivery_unit}} in draft specs.",
   },
   {
-    skill: "/grill-strategy",
+    skill: "/ph-grill-strategy",
     patterns: [/stakeholder/i, /ceo/i, /engineering/i, /stress test/i, /strategy validation/i],
     reason: "Validate strategic fit with CEO, Engineering, and User personas.",
   },
   {
-    skill: "/decision-map",
+    skill: "/ph-decision-map",
     patterns: [/open questions?/i, /multiple decisions?/i, /decision map/i, /unresolved/i],
     reason: "Structure unresolved strategic questions before spec work.",
   },
   {
-    skill: "/grill-with-docs",
+    skill: "/ph-grill-docs",
     patterns: [/vague idea/i, /discover/i, /vocabulary/i, /domain model/i, /fuzzy terms?/i],
     reason: "Sharpen product vocabulary and domain boundaries first.",
   },
   {
-    skill: "/setup-product",
+    skill: "/ph-setup-product",
     patterns: [/setup product/i, /context pillars?/i, /fill context/i],
     reason: "Complete the five context pillars before shaping work.",
   },
   {
-    skill: "/bootstrap",
-    patterns: [/bootstrap/i, /initialize/i, /initialise/i],
+    skill: "/ph-bootstrap",
+    patterns: [/ph-bootstrap/i, /\bbootstrap\b/i, /initialize/i, /initialise/i],
     reason: "Initialize polymorphic project config after product-hero init.",
   },
 ]);
@@ -76,12 +76,12 @@ function buildV1PipelineSummary(config) {
   return [
     "v1 main pipeline:",
     "  vague idea",
-    `    → /grill-with-docs       (sharpen vocabulary for each ${deliveryUnit})`,
-    "    → /decision-map           (if multiple open questions)",
-    "    → /grill-strategy         (stakeholder stress test)",
-    `    → /to-spec                (${specDocumentName} in MD)`,
-    "    → /to-tickets             (vertical slices → tracker or embedded)",
-    "    → /handoff                (compact session)",
+    `    → /ph-grill-docs       (sharpen vocabulary for each ${deliveryUnit})`,
+    "    → /ph-decision-map           (if multiple open questions)",
+    "    → /ph-grill-strategy         (stakeholder stress test)",
+    `    → /ph-to-spec                (${specDocumentName} in MD)`,
+    "    → /ph-to-tickets             (vertical slices → tracker or embedded)",
+    "    → /ph-handoff                (compact session)",
   ].join("\n");
 }
 
@@ -97,7 +97,7 @@ function routeUserIntent({ intent }) {
 
   if (/what should i do next/i.test(normalized) || /which skill/i.test(normalized)) {
     return {
-      recommendedSkill: "/ask-hero",
+      recommendedSkill: "/ph",
       reason:
         "Clarify where you are in the v1 pipeline and recommend the next user-invoked skill.",
       requiresConfirmation: true,
@@ -115,7 +115,7 @@ function routeUserIntent({ intent }) {
   }
 
   return {
-    recommendedSkill: "/grill-with-docs",
+    recommendedSkill: "/ph-grill-docs",
     reason:
       "Start with domain discovery when intent is ambiguous or still early in shaping.",
     requiresConfirmation: true,
@@ -174,8 +174,8 @@ function resolveAskHeroRouting(repoRoot, options) {
 
   if (!gate.pass) {
     const reason =
-      gate.redirect === "/bootstrap"
-        ? "Physical environment not initialized. Run npx product-hero init, then /bootstrap."
+      gate.redirect === "/ph-bootstrap"
+        ? "Physical environment not initialized. Run npx product-hero init, then /ph-bootstrap."
         : gate.message;
 
     return {

@@ -1,6 +1,6 @@
 {
   "name": "product-hero",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stateful PM agent meta-framework — installable skills package with per-repo project state",
   "bin": {
     "product-hero": "cli/bin/product-hero.js"

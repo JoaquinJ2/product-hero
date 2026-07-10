@@ -5,7 +5,7 @@ Stateful PM agent meta-framework for AI-assisted product management. Product Her
 - **Skills package** — installable executable prompts (this repo), distributed via `npx skills add`
 - **Project state** — per-repo business data in `.product-hero/` (specs, context, roadmap, decisions), initialized via the CLI
 
-Delivery units flow through `/to-spec` → `/to-tickets` → `/ship-spec`. All persisted artifacts are written in English.
+Delivery units flow through `/ph-to-spec` → `/ph-to-tickets` → `/ph-ship-spec`. All persisted artifacts are written in English.
 
 ## Install
 

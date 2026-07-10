@@ -74,7 +74,7 @@ function resolveTrackerDocProvider(repoRoot) {
 function assertIssueTrackerDoc(repoRoot) {
   if (!readIssueTrackerDoc(repoRoot)) {
     throw new Error(
-      `Missing ${MATT_TRACKER_REL}. Run /setup-tracker (or /setup-matt-pocock-skills if using Matt engineering skills).`
+      `Missing ${MATT_TRACKER_REL}. Run /ph-setup-tracker (or /setup-matt-pocock-skills if using Matt engineering skills).`
     );
   }
 }
@@ -158,7 +158,7 @@ function buildTrackerReadPlan(repoRoot, config, options = {}) {
           `Connected tracker ({{issue_tracker.provider}}) for ${purpose}. Follow ${issueTrackerDoc} for all reads and writes. Never mutate without HITL.`,
           config
         )
-      : `Connected tracker (${provider}) but ${issueTrackerDoc} is missing. Run /setup-tracker.`,
+      : `Connected tracker (${provider}) but ${issueTrackerDoc} is missing. Run /ph-setup-tracker.`,
     commands,
   };
 }
@@ -192,7 +192,7 @@ function buildTrackerWriteBrief(repoRoot, config) {
     "",
     docExists
       ? `After HITL [Y], create issues following ${MATT_TRACKER_REL}.`
-      : `Create ${MATT_TRACKER_REL} first (run /setup-tracker).`,
+      : `Create ${MATT_TRACKER_REL} first (run /ph-setup-tracker).`,
     "Use MCP servers or CLI tools documented there.",
     "Record returned ticket IDs as tracker refs (e.g. `jira:PROJ-123`, `linear:LIN-456`, `github:42`).",
     "",

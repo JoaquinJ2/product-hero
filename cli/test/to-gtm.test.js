@@ -230,7 +230,7 @@ describe("buildGtmMaterialsDocument and parseGtmMaterialsDocument", () => {
     assert.match(document, /## Public changelog/);
     assert.match(document, /## Sales brief/);
     assert.match(document, /## Marketing copy/);
-    assert.match(document, /## Recommended next step\n\/handoff/);
+    assert.match(document, /## Recommended next step\n\/ph-handoff/);
 
     const parsed = parseGtmMaterialsDocument(document);
     assert.equal(parsed.deliveryUnit, "login-sso");

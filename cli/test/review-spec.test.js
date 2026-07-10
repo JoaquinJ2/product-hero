@@ -192,7 +192,7 @@ describe("buildTrackerAcReadPlan", () => {
     assert.equal(plan.provider, "jira");
     assert.match(plan.commands[0], /ACME-101/);
     assert.match(plan.commands[0], /issue-tracker\.md/);
-    assert.match(plan.summary, /review-spec/i);
+    assert.match(plan.summary, /ph-review-spec/i);
   });
 
   it("points linear provider at issue-tracker.md for tracker_refs", () => {
@@ -210,7 +210,7 @@ describe("buildTrackerAcReadPlan", () => {
     assert.equal(plan.provider, "linear");
     assert.match(plan.commands[0], /LIN-101/);
     assert.match(plan.commands[0], /issue-tracker\.md/);
-    assert.match(plan.summary, /review-spec/i);
+    assert.match(plan.summary, /ph-review-spec/i);
   });
 });
 
@@ -223,7 +223,7 @@ describe("buildReviewSpecBrief", () => {
 
     assert.match(brief, /feature/i);
     assert.match(brief, /authoritative/i);
-    assert.match(brief, /\/ship-spec/);
+    assert.match(brief, /\/ph-ship-spec/);
     assert.doesNotMatch(brief, /\bPRD\b/);
   });
 });
@@ -271,7 +271,7 @@ describe("buildSpecReviewReport and parseSpecReviewReport", () => {
     assert.match(report, /Session expiry redirects/);
     assert.match(report, /## Deviations/);
     assert.match(report, /OAuth instead of SAML/);
-    assert.match(report, /cannot proceed to `\/ship-spec`/i);
+    assert.match(report, /cannot proceed to `\/ph-ship-spec`/i);
   });
 
   it("round-trips findings and verdict", () => {
@@ -308,7 +308,7 @@ describe("buildSpecReviewReport and parseSpecReviewReport", () => {
     });
 
     assert.match(report, /\*\*Verdict:\*\* PASS/);
-    assert.match(report, /## Recommended next step\n\/ship-spec/);
+    assert.match(report, /## Recommended next step\n\/ph-ship-spec/);
   });
 });
 
@@ -325,8 +325,8 @@ describe("summarizeSpecReview and ship gate", () => {
     assert.equal(canProceedToShip(summary), false);
     assert.equal(suggestNextSkillAfterReview(summary), null);
 
-    assert.throws(() => assertShipAllowed(summary), /cannot proceed to \/ship-spec/i);
-    assert.match(buildShipBlockedMessage(summary), /\/to-spec/);
+    assert.throws(() => assertShipAllowed(summary), /cannot proceed to \/ph-ship-spec/i);
+    assert.match(buildShipBlockedMessage(summary), /\/ph-to-spec/);
   });
 
   it("allows ship when all criteria are matched", () => {

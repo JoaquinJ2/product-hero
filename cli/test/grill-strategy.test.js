@@ -147,7 +147,7 @@ describe("buildStrategyFeedbackDocument", () => {
     assert.match(document, /## User \(customer frustration\)/);
     assert.match(document, /## Cross-persona tensions/);
     assert.match(document, /## Blockers/);
-    assert.match(document, /## Spec inputs for \/to-spec/);
+    assert.match(document, /## Spec inputs for \/ph-to-spec/);
     assert.match(document, /Problem statement seed:/);
     assert.match(document, /## Recommended next step/);
   });
@@ -185,14 +185,14 @@ describe("parseStrategyFeedback and summarizeStrategyFeedback", () => {
 });
 
 describe("suggestNextSkill", () => {
-  it("recommends /to-spec when strategy holds", () => {
+  it("recommends /ph-to-spec when strategy holds", () => {
     assert.equal(
       suggestNextSkill({ blockerCount: 0, hasBlockingVerdict: false }),
       NEXT_SKILL_WHEN_CLEAR
     );
   });
 
-  it("recommends /decision-map when blockers or blocking verdicts remain", () => {
+  it("recommends /ph-decision-map when blockers or blocking verdicts remain", () => {
     assert.equal(
       suggestNextSkill({ blockerCount: 1, hasBlockingVerdict: false }),
       NEXT_SKILL_WHEN_BLOCKED

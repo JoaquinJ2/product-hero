@@ -70,7 +70,7 @@ describe("validateUsageMetrics", () => {
         {
           id: "handoff-2026-07-10T10:00:00.000Z",
           timestamp: "2026-07-10T10:00:00.000Z",
-          skill: "/handoff",
+          skill: "/ph-handoff",
           event: "session-compressed",
           outcome: "success",
           metadata: { active_unit_count: 1 },
@@ -114,7 +114,7 @@ describe("appendUsageMetric", () => {
     const result = appendUsageMetric({
       productHeroDir,
       entry: {
-        skill: "/handoff",
+        skill: "/ph-handoff",
         event: "session-compressed",
         outcome: "success",
         metadata: { active_unit_count: 2 },
@@ -123,12 +123,12 @@ describe("appendUsageMetric", () => {
     });
 
     assert.equal(result.entryCount, 1);
-    assert.match(result.entryId, /handoff-2026-07-10T10:15:00.000Z/);
+    assert.match(result.entryId, /ph-handoff-2026-07-10T10:15:00.000Z/);
 
     const metricsPath = join(productHeroDir, USAGE_METRICS_RELATIVE_PATH);
     const written = JSON.parse(readFileSync(metricsPath, "utf8"));
     assert.equal(written.entries.length, 1);
-    assert.equal(written.entries[0].skill, "/handoff");
+    assert.equal(written.entries[0].skill, "/ph-handoff");
     assert.equal(written.entries[0].outcome, "success");
     assert.equal(written.entries[0].metadata.active_unit_count, 2);
 
@@ -143,7 +143,7 @@ describe("appendUsageMetric", () => {
     appendUsageMetric({
       productHeroDir,
       entry: {
-        skill: "/handoff",
+        skill: "/ph-handoff",
         event: "session-compressed",
         outcome: "success",
       },
@@ -188,7 +188,7 @@ describe("appendEvolutionBacklogEntry", () => {
         signal: "gate-warning",
         skill: "precondition-gate",
         summary:
-          "Chat history exceeded 30 messages; user was warned to run /handoff.",
+          "Chat history exceeded 30 messages; user was warned to run /ph-handoff.",
         metadata: { chat_message_count: 35 },
       },
       timestamp: "2026-07-10T12:00:00.000Z",
@@ -201,7 +201,7 @@ describe("appendEvolutionBacklogEntry", () => {
     assert.match(written, /## 2026-07-10T12:00:00.000Z — high-token-window/);
     assert.match(written, /\*\*signal\*\*: gate-warning/);
     assert.match(written, /\*\*skill\*\*: precondition-gate/);
-    assert.match(written, /run \/handoff/);
+    assert.match(written, /run \/ph-handoff/);
     assert.match(written, /\*\*chat_message_count\*\*: 35/);
     assert.match(written, /updated: 2026-07-10T12:00:00.000Z/);
   });
@@ -237,7 +237,7 @@ describe("ensureTelemetryFiles", () => {
           {
             id: "keep-me",
             timestamp: "2026-07-10T09:00:00.000Z",
-            skill: "/handoff",
+            skill: "/ph-handoff",
             event: "session-compressed",
             outcome: "success",
           },
@@ -281,7 +281,7 @@ describe("handoff telemetry integration", () => {
 
     const metrics = readUsageMetrics(productHeroDir);
     assert.equal(metrics.entries.length, 1);
-    assert.equal(metrics.entries[0].skill, "/handoff");
+    assert.equal(metrics.entries[0].skill, "/ph-handoff");
     assert.equal(metrics.entries[0].event, "session-compressed");
     assert.equal(metrics.entries[0].metadata.active_unit_count, 1);
   });
@@ -300,7 +300,7 @@ describe("handoff telemetry integration", () => {
 
     const metrics = readUsageMetrics(productHeroDir);
     assert.equal(metrics.entries.length, 1);
-    assert.equal(metrics.entries[0].skill, "/handoff");
+    assert.equal(metrics.entries[0].skill, "/ph-handoff");
     assert.equal(metrics.entries[0].outcome, "success");
   });
 
@@ -314,7 +314,7 @@ describe("handoff telemetry integration", () => {
     });
 
     assert.equal(result.recorded, true);
-    assert.match(result.warning || "", /Consider \/handoff/);
+    assert.match(result.warning || "", /Consider \/ph-handoff/);
 
     const backlog = readFileSync(
       join(productHeroDir, EVOLUTION_BACKLOG_RELATIVE_PATH),
@@ -326,7 +326,7 @@ describe("handoff telemetry integration", () => {
     const metrics = readUsageMetrics(productHeroDir);
     assert.equal(metrics.entries.length, 1);
     assert.equal(metrics.entries[0].event, "high-token-warning");
-    assert.equal(metrics.entries[0].skill, "/handoff");
+    assert.equal(metrics.entries[0].skill, "/ph-handoff");
   });
 
   it("records gate friction with an explicit source skill", () => {

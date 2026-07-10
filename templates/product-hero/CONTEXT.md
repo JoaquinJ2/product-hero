@@ -1,6 +1,6 @@
 # Product Glossary
 
-Domain vocabulary for this project. Terms are defined during `/bootstrap` and sharpened by `/grill-with-docs`.
+Domain vocabulary for this project. Terms are defined during `/ph-bootstrap` and sharpened by `/ph-grill-docs`.
 
 > **Language policy:** All persisted artifacts are written in English. The user may chat in any language.
 
@@ -11,7 +11,7 @@ TODO — groups related delivery units (e.g. client/contract in agency, epic/ini
 _Avoid_: Epic (when business is not SaaS), Project (ambiguous)
 
 **Delivery Unit**:
-TODO — minimum unit through the full cycle: `/to-spec` → `/to-tickets` → `/ship-spec`.
+TODO — minimum unit through the full cycle: `/ph-to-spec` → `/ph-to-tickets` → `/ph-ship-spec`.
 _Avoid_: Feature (when business is not SaaS), Ticket, Story
 
 **PDR (Product Decision Record)**:
@@ -39,7 +39,7 @@ Strategic index in `roadmap.md` — Now / Next / Later / Shipped. Not source of 
 Optional link to issue tracker (`jira: PROJ-123`, `linear: LIN-456`, `github: #42`).
 
 **Vertical slice**:
-Minimum executable work unit cutting through all layers end-to-end. Created by `/to-tickets`.
+Minimum executable work unit cutting through all layers end-to-end. Created by `/ph-to-tickets`.
 
 **English persistence**:
 User may chat in any language; all persisted artifacts are written in English.

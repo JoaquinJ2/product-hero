@@ -8,7 +8,7 @@ const {
   buildTrackerReconciliationReadPlan,
 } = require("./reconciliation");
 
-const NEXT_SKILL_AFTER_BACKLOG_HEALTH = "/sync";
+const NEXT_SKILL_AFTER_BACKLOG_HEALTH = "/ph-sync";
 
 /**
  * @param {string} productHeroDir

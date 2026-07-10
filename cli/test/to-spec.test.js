@@ -241,7 +241,7 @@ describe("promoteRoadmapNextToNow", () => {
 });
 
 describe("writeDraftSpec", () => {
-  it("writes draft only and suggests /to-tickets", () => {
+  it("writes draft only and suggests /ph-to-tickets", () => {
     const repo = mkdtempSync(join(tmpdir(), "product-hero-to-spec-write-"));
     const productHeroDir = join(repo, ".product-hero");
     mkdirSync(productHeroDir, { recursive: true });

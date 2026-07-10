@@ -144,7 +144,7 @@ function printMattHint(repoRoot) {
   }
 
   console.log(
-    "Matt (AI Hero) setup detected (docs/agents/issue-tracker.md). Run /bootstrap to import tracker config."
+    "Matt (AI Hero) setup detected (docs/agents/issue-tracker.md). Run /ph-bootstrap to import tracker config."
   );
   return true;
 }
@@ -192,7 +192,7 @@ function initLocal(options = {}) {
   console.log(
     `  Git exclude: ${excludeAdded ? "added" : "already present"} .product-hero/`
   );
-  console.log("\nNext step: run /bootstrap in Cursor to configure your project.");
+  console.log("\nNext step: run /ph-bootstrap in Cursor to configure your project.");
 
   return {
     created,
@@ -256,7 +256,7 @@ function initExternal(options = {}) {
   console.log(
     `  Git exclude: ${excludeAdded ? "added" : "already present"} .product-hero, .cursor/`
   );
-  console.log("\nNext step: run /bootstrap in Cursor to configure your project.");
+  console.log("\nNext step: run /ph-bootstrap in Cursor to configure your project.");
 
   return {
     created,

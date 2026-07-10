@@ -408,7 +408,7 @@ describe("recordEscalationMutations", () => {
 });
 
 describe("resolveEscalationFollowUpSkill", () => {
-  it("recommends /triage for high-urgency VIP churn with a connected tracker", () => {
+  it("recommends /ph-triage for high-urgency VIP churn with a connected tracker", () => {
     const rows = [
       {
         urgencyLevel: ESCALATION_URGENCY.high,
@@ -416,10 +416,10 @@ describe("resolveEscalationFollowUpSkill", () => {
       },
     ];
 
-    assert.equal(resolveEscalationFollowUpSkill(rows, slackConfig()), "/triage");
+    assert.equal(resolveEscalationFollowUpSkill(rows, slackConfig()), "/ph-triage");
   });
 
-  it("recommends /handoff when no high-urgency tracker follow-up is needed", () => {
+  it("recommends /ph-handoff when no high-urgency tracker follow-up is needed", () => {
     const rows = [
       {
         urgencyLevel: ESCALATION_URGENCY.low,
@@ -427,7 +427,7 @@ describe("resolveEscalationFollowUpSkill", () => {
       },
     ];
 
-    assert.equal(resolveEscalationFollowUpSkill(rows, slackConfig()), "/handoff");
+    assert.equal(resolveEscalationFollowUpSkill(rows, slackConfig()), "/ph-handoff");
   });
 });
 
@@ -496,7 +496,7 @@ describe("runEscalate", () => {
 
     assert.equal(result.readPlan.provider, "slack");
     assert.ok(result.highUrgencyCount >= 1);
-    assert.equal(result.nextSkill, "/triage");
+    assert.equal(result.nextSkill, "/ph-triage");
     assert.ok(result.summary.length > 0);
   });
 });

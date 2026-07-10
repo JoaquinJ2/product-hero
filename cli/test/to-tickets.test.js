@@ -32,6 +32,10 @@ const {
   findDraftSpec,
   requireDraftSpec,
   writeEmbeddedVerticalSlices,
+  buildTicketPublishGate,
+  buildDevReadyTicketBody,
+  specHasUncheckedOpenQuestions,
+  evaluateSpecPublishReadiness,
 } = require("../lib/to-tickets");
 
 function sampleConfig() {
@@ -703,5 +707,99 @@ describe("writeTrackerVerticalSlices", () => {
     );
 
     rmSync(repo, { recursive: true, force: true });
+  });
+});
+
+describe("specHasUncheckedOpenQuestions", () => {
+  it("detects unchecked items in Open Questions section", () => {
+    const spec = [
+      "## Open Questions",
+      "",
+      "- [ ] Confirm Eden widget name",
+      "- [x] Resolved item",
+    ].join("\n");
+
+    assert.equal(specHasUncheckedOpenQuestions(spec), true);
+  });
+
+  it("returns false when all open questions are checked", () => {
+    const spec = ["## Open Questions", "", "- [x] Resolved only"].join("\n");
+    assert.equal(specHasUncheckedOpenQuestions(spec), false);
+  });
+});
+
+describe("buildTicketPublishGate", () => {
+  it("recommends ready-for-agent and prs-triage when all checks pass", () => {
+    const gate = buildTicketPublishGate({
+      openQuestionsResolved: true,
+      codebaseExplored: true,
+      acceptanceCriteriaSplit: true,
+      filterParityDocumented: true,
+      filterParityRequired: true,
+      prsOrigin: true,
+    });
+
+    assert.equal(gate.readyForDev, true);
+    assert.deepEqual(gate.recommendedLabels, ["ready-for-agent", "prs-triage"]);
+    assert.match(gate.summaryMarkdown, /READY-FOR-DEV CHECKLIST/);
+  });
+
+  it("blocks ready-for-agent when triage labels doc is not ready", () => {
+    const gate = buildTicketPublishGate({
+      openQuestionsResolved: true,
+      codebaseExplored: true,
+      acceptanceCriteriaSplit: true,
+      labelsDocumentReady: false,
+    });
+
+    assert.equal(gate.readyForDev, false);
+    assert.deepEqual(gate.recommendedLabels, ["needs-info"]);
+  });
+
+  it("blocks ready-for-agent when open questions remain", () => {
+    const gate = buildTicketPublishGate({
+      openQuestionsResolved: false,
+      codebaseExplored: true,
+      acceptanceCriteriaSplit: true,
+      blockers: ["Open question: Eden widget name"],
+    });
+
+    assert.equal(gate.readyForDev, false);
+    assert.deepEqual(gate.recommendedLabels, ["needs-info"]);
+    assert.match(gate.summaryMarkdown, /needs-info/);
+  });
+});
+
+describe("buildDevReadyTicketBody", () => {
+  it("structures dev and QA acceptance criteria separately", () => {
+    const body = buildDevReadyTicketBody({
+      whatToBuild: "Show brand + model on minimal configurator cards.",
+      codeSeams: [
+        "webspark-revolution/.../ConfiguratorModelCardMainInfoPartial.php",
+      ],
+      devCriteria: ["Blade renders makeName when modelVersion is set"],
+      qaCriteria: ["Eden Auto minimal card shows Omoda Jaecoo brand + model"],
+      specRelativePath: ".product-hero/specs/draft/configurator/minimal-card.md",
+      blockedBy: null,
+    });
+
+    assert.match(body, /## What to build/);
+    assert.match(body, /## Code seams \(verified\)/);
+    assert.match(body, /## Acceptance criteria — dev-verifiable/);
+    assert.match(body, /## Acceptance criteria — human QA/);
+    assert.match(body, /## Spec/);
+    assert.match(body, /## Blocked by/);
+    assert.match(body, /None/);
+  });
+});
+
+describe("evaluateSpecPublishReadiness", () => {
+  it("flags unresolved open questions", () => {
+    const readiness = evaluateSpecPublishReadiness(
+      "## Open Questions\n\n- [ ] Widget name unknown\n"
+    );
+
+    assert.equal(readiness.openQuestionsResolved, false);
+    assert.equal(readiness.hasOpenQuestionsSection, true);
   });
 });

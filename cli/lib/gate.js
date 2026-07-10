@@ -31,8 +31,8 @@ function runPreconditionGate(repoRoot, options = {}) {
   if (!existsSync(productHeroDir) || !existsSync(configPath)) {
     return {
       pass: false,
-      redirect: "/bootstrap",
-      message: "Physical environment not initialized. Run npx product-hero init, then /bootstrap.",
+      redirect: "/ph-bootstrap",
+      message: "Physical environment not initialized. Run npx product-hero init, then /ph-bootstrap.",
     };
   }
 
@@ -40,7 +40,7 @@ function runPreconditionGate(repoRoot, options = {}) {
   if (!validation.valid) {
     return {
       pass: false,
-      redirect: "/bootstrap",
+      redirect: "/ph-bootstrap",
       message: `Invalid product-hero.config.json: ${validation.errors.join("; ")}`,
     };
   }
@@ -49,8 +49,8 @@ function runPreconditionGate(repoRoot, options = {}) {
   if (!isBootstrapped(config)) {
     return {
       pass: false,
-      redirect: "/bootstrap",
-      message: "Project config not bootstrapped. Run /bootstrap to complete polymorphic setup.",
+      redirect: "/ph-bootstrap",
+      message: "Project config not bootstrapped. Run /ph-bootstrap to complete polymorphic setup.",
     };
   }
 
@@ -58,8 +58,8 @@ function runPreconditionGate(repoRoot, options = {}) {
   if (incompleteContext.length > 0) {
     return {
       pass: false,
-      redirect: "/setup-product",
-      message: "Product memory incomplete. Run /setup-product to fill context pillars.",
+      redirect: "/ph-setup-product",
+      message: "Product memory incomplete. Run /ph-setup-product to fill context pillars.",
       incompleteContext,
     };
   }

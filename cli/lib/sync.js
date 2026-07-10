@@ -9,7 +9,7 @@ const {
   buildTrackerReconciliationReadPlan,
 } = require("./reconciliation");
 
-const NEXT_SKILL_AFTER_SYNC = "/prioritize";
+const NEXT_SKILL_AFTER_SYNC = "/ph-prioritize";
 
 /**
  * @param {string} productHeroDir

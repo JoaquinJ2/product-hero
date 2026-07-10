@@ -47,7 +47,7 @@ const SAMPLE_HANDOFF = {
   openQuestions: ["Confirm SAML vendor shortlist."],
   sessionSummary:
     "Drafted enterprise SSO spec and prepared tracker slices pending HITL approval.",
-  nextRecommendedSkill: "/ask-hero",
+  nextRecommendedSkill: "/ph",
   chatMessageCount: 12,
 };
 
@@ -86,7 +86,7 @@ describe("buildSessionState", () => {
     assert.equal(state.pending_hitl.length, 1);
     assert.equal(state.decision_map_notes.length, 1);
     assert.equal(state.session_summary, SAMPLE_HANDOFF.sessionSummary);
-    assert.equal(state.next_recommended_skill, "/ask-hero");
+    assert.equal(state.next_recommended_skill, "/ph");
     assert.equal(state.high_token_warning, false);
   });
 
@@ -159,7 +159,7 @@ describe("writeSessionState", () => {
       readFileSync(join(productHeroDir, "telemetry", "usage-metrics.json"), "utf8")
     );
     const handoffWarnings = metrics.entries.filter(
-      (entry) => entry.event === "high-token-warning" && entry.skill === "/handoff"
+      (entry) => entry.event === "high-token-warning" && entry.skill === "/ph-handoff"
     );
 
     assert.equal(handoffWarnings.length, 1);
@@ -188,7 +188,7 @@ describe("readSessionState and buildHandoffSummary", () => {
 
     const loaded = readSessionState(productHeroDir);
     assert.equal(loaded?.active_units.length, 1);
-    assert.equal(loaded?.next_recommended_skill, "/ask-hero");
+    assert.equal(loaded?.next_recommended_skill, "/ph");
 
     const summary = buildHandoffSummary(loaded);
     assert.match(summary, /enterprise-sso/i);

@@ -1,9 +1,9 @@
 const { getConfigValue, interpolate } = require("./interpolate");
 const { toSlug } = require("./to-spec");
 
-const NEXT_SKILL_TO_SPEC = "/to-spec";
-const NEXT_SKILL_GRILL_WITH_DOCS = "/grill-with-docs";
-const NEXT_SKILL_DECISION_MAP = "/decision-map";
+const NEXT_SKILL_TO_SPEC = "/ph-to-spec";
+const NEXT_SKILL_GRILL_WITH_DOCS = "/ph-grill-docs";
+const NEXT_SKILL_DECISION_MAP = "/ph-decision-map";
 const CANVAS_FILE_EXTENSION = ".canvas.tsx";
 const MIN_SCREENS_FOR_CANVAS = 2;
 const OPEN_QUESTION_PREFIX = /^Open:\s*/i;
@@ -336,7 +336,7 @@ function buildPrototypeFlowBrief(config) {
     "",
     "All prototype labels and copy must be English.",
     "",
-    "After review, recommend `/to-spec`, `/grill-with-docs`, or `/decision-map` via `suggestNextSkill()`.",
+    "After review, recommend `/ph-to-spec`, `/ph-grill-docs`, or `/ph-decision-map` via `suggestNextSkill()`.",
     "",
     "Never write specs, roadmap, or Matt paths without separate explicit approval.",
     "",

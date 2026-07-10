@@ -123,7 +123,7 @@ function updateContextGlossary(content, terms) {
 
   updated = updated.replace(
     /\*\*Delivery Unit\*\*:\s*\nTODO[^\n]*/i,
-    `**Delivery Unit**: ${terms.deliveryUnit}\nMinimum unit through the full cycle: /to-spec → /to-tickets → /ship-spec.`
+    `**Delivery Unit**: ${terms.deliveryUnit}\nMinimum unit through the full cycle: /ph-to-spec → /ph-to-tickets → /ph-ship-spec.`
   );
 
   updated = updated.replace(

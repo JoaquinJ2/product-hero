@@ -11,7 +11,7 @@ Groups related delivery units — client/contract in agency, epic/initiative in 
 _Avoid_: Epic (when business is not SaaS), Project (ambiguous), Client (use only when `business_type` = agency)
 
 **Delivery Unit**:
-The minimum unit that goes through the full cycle: `/to-spec` → `/to-tickets` → `/ship-spec`. Each has its own spec and, on close, its own PDR.
+The minimum unit that goes through the full cycle: `/ph-to-spec` → `/ph-to-tickets` → `/ph-ship-spec`. Each has its own spec and, on close, its own PDR.
 _Avoid_: Feature (when business is not SaaS), Ticket, Story
 
 **PDR (Product Decision Record)**:
@@ -23,18 +23,18 @@ Formal description of a delivery unit's behavior. Concrete name defined by `voca
 _Avoid_: PRD (as a fixed term in prompts — polymorphic)
 
 **Draft Spec**:
-Spec in progress, written or iterated by `/to-spec`. Lives in `folder_mapping.delivery_specs_draft`. Does not represent production behavior.
+Spec in progress, written or iterated by `/ph-to-spec`. Lives in `folder_mapping.delivery_specs_draft`. Does not represent production behavior.
 _Avoid_: WIP spec, Temporary spec
 
 **Live Spec**:
-Consolidated spec describing real production behavior. Promoted from draft by `/ship-spec`. Lives in `folder_mapping.delivery_specs_live`.
+Consolidated spec describing real production behavior. Promoted from draft by `/ph-ship-spec`. Lives in `folder_mapping.delivery_specs_live`.
 _Avoid_: Production doc, Wiki entry
 
 **Spec lifecycle**:
-`draft` (design/dev) → `live` (production) + immutable PDR. Only `/ship-spec` executes `draft → live` promotion.
+`draft` (design/dev) → `live` (production) + immutable PDR. Only `/ph-ship-spec` executes `draft → live` promotion.
 
 **Unassigned bucket**:
-`_unassigned/` folder inside `delivery_specs_draft` for delivery units without a clear parent. `/to-spec` may write there temporarily. `/ship-spec` blocks if parent is not assigned. `/backlog-health` flags items staying >48h without parent.
+`_unassigned/` folder inside `delivery_specs_draft` for delivery units without a clear parent. `/ph-to-spec` may write there temporarily. `/ph-ship-spec` blocks if parent is not assigned. `/ph-backlog-health` flags items staying >48h without parent.
 _Avoid_: Orphan folder, Inbox
 
 **Roadmap**:
@@ -66,11 +66,11 @@ When `issue_tracker.provider != none`: tickets live exclusively in the tracker (
 _Avoid_: Local issues, Story files (when tracker is connected)
 
 **Vertical slice**:
-Minimum executable work unit cutting through all layers end-to-end (tracer bullet). Created by `/to-tickets` directly in tracker. Inspired by AI Hero `/to-issues`.
+Minimum executable work unit cutting through all layers end-to-end (tracer bullet). Created by `/ph-to-tickets` directly in tracker. Inspired by AI Hero `/to-issues`.
 _Avoid_: Horizontal slice, Generic sub-task
 
 **Embedded slices**:
-In `md-only` mode (`provider: none`), `/to-tickets` writes vertical slices as `## Vertical Slices` section inside draft spec. No separate ticket files. On tracker connect, `/to-tickets` migrates slices to tracker and replaces section with `tracker_refs` in frontmatter.
+In `md-only` mode (`provider: none`), `/ph-to-tickets` writes vertical slices as `## Vertical Slices` section inside draft spec. No separate ticket files. On tracker connect, `/ph-to-tickets` migrates slices to tracker and replaces section with `tracker_refs` in frontmatter.
 _Avoid_: Local issues, Scratch folder (for tickets)
 
 **Skills package**:

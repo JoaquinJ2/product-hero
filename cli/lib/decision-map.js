@@ -6,8 +6,8 @@ const { toSlug, buildSpecFrontmatter, parseSpecFrontmatter } = require("./to-spe
 const TICKET_STATUS_OPEN = "open";
 const TICKET_STATUS_RESOLVED = "resolved";
 const PENDING_ANSWER = "(pending)";
-const NEXT_SKILL_WHEN_OPEN = "/handoff";
-const NEXT_SKILL_WHEN_COMPLETE = "/grill-strategy";
+const NEXT_SKILL_WHEN_OPEN = "/ph-handoff";
+const NEXT_SKILL_WHEN_COMPLETE = "/ph-grill-strategy";
 
 /**
  * @typedef {{
@@ -169,7 +169,7 @@ function summarizeTickets(tickets) {
   const nextTicket = openTickets[0];
   const nextAction = nextTicket
     ? `Resolve ticket ${nextTicket.id}: ${nextTicket.title.trim()}`
-    : "All decision tickets resolved. Recommend /grill-strategy or /to-spec.";
+    : "All decision tickets resolved. Recommend /ph-grill-strategy or /ph-to-spec.";
 
   return {
     openTickets,
@@ -246,7 +246,7 @@ function buildDecisionMapDocument(options) {
   const resumeWith =
     summary.openCount > 0
       ? summary.nextAction
-      : "Proceed to /grill-strategy or /to-spec.";
+      : "Proceed to /ph-grill-strategy or /ph-to-spec.";
 
   const ticketSections = options.tickets.map(buildDecisionTicketSection).join("\n\n");
 
@@ -295,7 +295,7 @@ function requireDecisionMap(productHeroDir, config, initiativeSlug) {
   const map = findDecisionMap(productHeroDir, config, initiativeSlug);
   if (!map) {
     throw new Error(
-      `No decision map found for initiative: ${toSlug(initiativeSlug)}. Run /decision-map first.`
+      `No decision map found for initiative: ${toSlug(initiativeSlug)}. Run /ph-decision-map first.`
     );
   }
 

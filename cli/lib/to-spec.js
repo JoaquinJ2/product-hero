@@ -4,7 +4,7 @@ const { getConfigValue } = require("./interpolate");
 const { assertProductHeroWritePath } = require("./glossary");
 
 const UNASSIGNED_BUCKET = "_unassigned";
-const NEXT_SKILL_SUGGESTION = "/to-tickets";
+const NEXT_SKILL_SUGGESTION = "/ph-to-tickets";
 
 /**
  * @param {string} value
